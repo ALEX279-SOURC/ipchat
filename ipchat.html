@@ -4,12 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>IPChat — E2EE Cloud Chat</title>
-  <!-- Firebase SDKs (App, Auth, Realtime Database) -->
+  <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-  <!-- Optional local config.js (gitignored); falls back to built-in key setup modal if absent -->
-  <script src="./config.js" onerror="window.__CONFIG_MISSING = true;"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { height: 100%; width: 100%; overflow: hidden; background: #0d1117; }
@@ -45,9 +43,8 @@
       to { transform: translateY(0); opacity: 1; }
     }
 
-    /* Modals (API Key Setup & Login) */
-    .fullscreen-modal { position: fixed; inset: 0; background: #0d1117; display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
-    #api-setup-screen { z-index: 120; display: none; }
+    /* Login Modal */
+    #auth-screen { position: fixed; inset: 0; background: #0d1117; display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
     .auth-card { background: #161b22; border: 1px solid #30363d; padding: 24px; border-radius: 8px; width: 100%; max-width: 340px; text-align: center; }
     .auth-card input { width: 100%; padding: 10px; margin: 10px 0; background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 4px; outline: none; font-size: 13px; }
     
@@ -204,25 +201,13 @@
     <span style="cursor: pointer; margin-left: 10px; font-weight: bold;" onclick="hideToast()">✕</span>
   </div>
 
-  <!-- Firebase API Key Fallback Setup Modal -->
-  <div id="api-setup-screen" class="fullscreen-modal">
-    <div class="auth-card">
-      <h3 style="margin-bottom: 8px; color: #58a6ff;">Firebase Key Setup</h3>
-      <p style="font-size: 12px; color: #8b949e; margin-bottom: 10px;">
-        <code>config.js</code> nahi mila. Apni Firebase Web API Key darj karein (device par save rahegi):
-      </p>
-      <input type="password" id="fb-apikey-input" placeholder="AIzaSy..." autocomplete="off" />
-      <button style="width: 100%; margin-top: 5px;" onclick="saveFirebaseApiKey()">Save & Initialize</button>
-    </div>
-  </div>
-
   <!-- Login Modal -->
-  <div id="auth-screen" class="fullscreen-modal">
+  <div id="auth-screen">
     <div class="auth-card">
       <h3 style="margin-bottom: 8px; color: #58a6ff;">Enter Account</h3>
-      <p style="font-size: 12px; color: #8b949e; margin-bottom: 10px;" id="auth-status-text">Authenticating secure session...</p>
+      <p style="font-size: 12px; color: #8b949e; margin-bottom: 10px;" id="auth-status-text">Connecting...</p>
       <input type="text" id="username-input" placeholder="Choose a Username..." autocomplete="off" />
-      <button id="login-submit-btn" style="width: 100%; margin-top: 5px;" onclick="handleLogin()" disabled>Connecting...</button>
+      <button id="login-submit-btn" style="width: 100%; margin-top: 5px;" onclick="handleLogin()" disabled>Please wait...</button>
     </div>
   </div>
 
@@ -246,8 +231,7 @@
         <strong id="display-user">User</strong>
         <span class="e2ee-badge" id="e2ee-status">🔒 AES-GCM</span>
       </div>
-      <div style="display: flex; align-items: center; gap: 6px;">
-        <button class="btn-secondary" style="padding: 5px 8px; font-size: 11px;" onclick="resetFirebaseApiKey()" title="Change Firebase API Key">🔑 API</button>
+      <div style="display: flex; align-items: center; gap: 8px;">
         <button class="btn-users" onclick="toggleUsersModal()">👥 <span id="user-count-badge">0</span></button>
       </div>
     </header>
@@ -283,10 +267,8 @@
   </div>
 
   <script>
-    // ==========================================
-    // RUNTIME FIREBASE CONFIG LOADER
-    // ==========================================
-    const BASE_FIREBASE_PROJECT = {
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLYPolpY9255sdBusBGCOPicnzeed5UGg",
       authDomain: "ipchat-b11e4.firebaseapp.com",
       databaseURL: "https://ipchat-b11e4-default-rtdb.firebaseio.com",
       projectId: "ipchat-b11e4",
@@ -295,53 +277,16 @@
       appId: "1:971834359868:web:9e2b936ea758806c150339"
     };
 
-    function resolveFirebaseConfig() {
-      if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) {
-        return window.FIREBASE_CONFIG;
-      }
-      try {
-        const savedRaw = localStorage.getItem("ipchat_fb_config");
-        if (savedRaw) {
-          const parsed = JSON.parse(savedRaw);
-          if (parsed && parsed.apiKey) return parsed;
-        }
-      } catch (e) {}
-      return null;
-    }
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const auth = firebase.auth();
 
-    function saveFirebaseApiKey() {
-      const keyVal = document.getElementById("fb-apikey-input").value.trim();
-      if (!keyVal) return alert("Valid Firebase Web API Key darj karein!");
-      const cfg = Object.assign({ apiKey: keyVal }, BASE_FIREBASE_PROJECT);
-      localStorage.setItem("ipchat_fb_config", JSON.stringify(cfg));
-      location.reload();
-    }
-
-    function resetFirebaseApiKey() {
-      if (!confirm("Saved Firebase API key clear karke nayi key set karein?")) return;
-      localStorage.removeItem("ipchat_fb_config");
-      location.reload();
-    }
-
-    let db = null;
-    let auth = null;
-    let currentUid = null;
-    const activeFirebaseConfig = resolveFirebaseConfig();
-
-    if (!activeFirebaseConfig) {
-      document.getElementById("api-setup-screen").style.display = "flex";
-    } else {
-      firebase.initializeApp(activeFirebaseConfig);
-      db = firebase.database();
-      auth = firebase.auth();
-    }
-
-    // Parse room from query (?room=1234) and key from URL hash (#key=secret)
     const urlParams = new URLSearchParams(window.location.search);
     const hashParams = new URLSearchParams(window.location.hash.substring(1));
     const urlRoom = urlParams.get('room');
     const urlKey = hashParams.get('key');
 
+    let currentUid = null;
     let currentUser = localStorage.getItem("chat_username") || "";
     let activeRoom = urlRoom || localStorage.getItem("chat_room") || "";
     let activeKeyString = urlKey || localStorage.getItem("chat_room_key") || "";
@@ -357,7 +302,6 @@
     let swRegistration = null;
     let toastTimer = null;
 
-    // Typing indicator state
     let isTypingLocal = false;
     let typingTimeout = null;
 
@@ -368,40 +312,30 @@
       return str.replace(/[.#$\/\[\]]/g, "_");
     }
 
-    // ==========================================
-    // FIREBASE ANONYMOUS AUTHENTICATION
-    // ==========================================
-    if (auth) {
-      auth.onAuthStateChanged((user) => {
-        if (user) {
-          currentUid = user.uid;
-          const statusEl = document.getElementById("auth-status-text");
-          const loginBtn = document.getElementById("login-submit-btn");
-          if (statusEl) statusEl.textContent = "Chat shuru karne ke liye apna username chunein";
-          if (loginBtn) {
-            loginBtn.disabled = false;
-            loginBtn.textContent = "Login / Continue";
-          }
+    // Automatic Anonymous Login
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        currentUid = user.uid;
+        document.getElementById("auth-status-text").textContent = "Chat shuru karne ke liye apna username chunein";
+        const loginBtn = document.getElementById("login-submit-btn");
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Login / Continue";
 
-          if (currentUser) {
-            document.getElementById("username-input").value = currentUser;
-            handleLogin();
-          } else {
-            if (urlRoom) document.getElementById("room-code-input").value = urlRoom;
-            if (urlKey) document.getElementById("room-key-input").value = urlKey;
-          }
+        if (currentUser) {
+          document.getElementById("username-input").value = currentUser;
+          handleLogin();
+        } else {
+          if (urlRoom) document.getElementById("room-code-input").value = urlRoom;
+          if (urlKey) document.getElementById("room-key-input").value = urlKey;
         }
-      });
+      }
+    });
 
-      auth.signInAnonymously().catch((err) => {
-        console.error("Anonymous Auth Error:", err);
-        const statusEl = document.getElementById("auth-status-text");
-        if (statusEl) {
-          statusEl.style.color = "#ff7b72";
-          statusEl.textContent = "Auth Error: Enable Anonymous Sign-In in Firebase Console.";
-        }
-      });
-    }
+    auth.signInAnonymously().catch((err) => {
+      const statusEl = document.getElementById("auth-status-text");
+      statusEl.style.color = "#ff7b72";
+      statusEl.textContent = "Firebase Console mein Anonymous Auth enable karein.";
+    });
 
     // ==========================================
     // WEB CRYPTO API: PBKDF2 + AES-256-GCM
@@ -574,7 +508,7 @@
     }
 
     // ==========================================
-    // TYPING INDICATOR HANDLERS (UID-BOUND)
+    // TYPING INDICATOR HANDLERS
     // ==========================================
     function setTypingState(typing) {
       if (!activeRoomRef || !currentUid) return;
@@ -612,7 +546,7 @@
     });
 
     // ==========================================
-    // MESSAGE DELETE & RENDERING (XSS-SAFE)
+    // MESSAGE DELETE & RENDERING
     // ==========================================
     function formatTime(timestamp) {
       if (!timestamp) return "";
@@ -660,7 +594,6 @@
     }
 
     function appendMessage(msgId, msgData, decryptionFailed = false) {
-      // Strictly match cryptographic UID for ownership
       const isMe = msgData.senderUid === currentUid;
       const timeStr = formatTime(msgData.timestamp);
       
@@ -710,7 +643,6 @@
       timeSpan.textContent = timeStr;
       metaSpan.appendChild(timeSpan);
 
-      // Delete button only appears on messages matching your cryptographic UID
       if (isMe) {
         const delBtn = document.createElement("button");
         delBtn.type = "button";
@@ -785,7 +717,7 @@
     // AUTH & ROOM MANAGEMENT
     // ==========================================
     function handleLogin() {
-      if (!db || !currentUid) return;
+      if (!currentUid) return;
       const val = document.getElementById("username-input").value.trim();
       if (!val) return alert("Username required!");
       currentUser = val.slice(0, 24);
@@ -879,7 +811,7 @@
     }
 
     async function joinRoom() {
-      if (!db || !currentUid) return;
+      if (!currentUid) return;
       const rawRoom = document.getElementById("room-code-input").value.trim();
       const secretKey = document.getElementById("room-key-input").value.trim();
 
@@ -898,12 +830,11 @@
       localStorage.setItem("chat_room_key", secretKey);
 
       chatBox.innerHTML = "";
-      appendSystem(`🔐 Connected to Room ${room} (Auth UID + AES-256-GCM Active)`);
+      appendSystem(`🔐 Connected to Room ${room} (End-to-End AES-256-GCM Active)`);
 
       const roomRef = db.ref(`/rooms/${room}`);
       activeRoomRef = roomRef;
 
-      // Claim room admin UID atomically if unclaimed
       const adminSnap = await roomRef.child("adminUid").once("value");
       if (!adminSnap.exists()) {
         await roomRef.child("adminUid").set(currentUid).catch(() => {});
@@ -917,11 +848,9 @@
         if (s.exists()) roomAdminUid = s.val();
       });
 
-      // UID-keyed Room Presence
       roomRef.child(`users/${currentUid}`).set({ name: currentUser });
       roomRef.child(`users/${currentUid}`).onDisconnect().remove();
 
-      // Live Typing Listener
       roomRef.child("typing").on("value", (snap) => {
         const typingObj = snap.val() || {};
         const activeTypers = Object.entries(typingObj)
@@ -1030,7 +959,6 @@
         });
       });
 
-      // Synchronize, Decrypt & Handle Message Deletions
       const messagesRef = roomRef.child("messages");
 
       messagesRef.once("value", () => {
@@ -1081,7 +1009,7 @@
 
     document.getElementById("chat-form").onsubmit = async (e) => {
       e.preventDefault();
-      if (!db || !currentUid) return;
+      if (!currentUid) return;
       const val = msgInput.value.trim();
       if (!val) return;
 
