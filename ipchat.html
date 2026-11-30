@@ -3,105 +3,154 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>IPChat — E2EE Cloud Chat</title>
+  <title>IPChat — E2EE Suite</title>
   <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    html, body { height: 100%; width: 100%; overflow: hidden; background: #0d1117; }
-    
+    :root {
+      --bg-main: #0d1117;
+      --bg-chat: #010409;
+      --bg-panel: #161b22;
+      --bg-input: #0d1117;
+      --border: #30363d;
+      --text-main: #c9d1d9;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --btn-primary: #238636;
+      --btn-primary-hover: #2ea043;
+      --btn-secondary: #21262d;
+      --msg-local: #1f6feb;
+      --msg-local-text: #ffffff;
+      --msg-remote: #21262d;
+      --msg-remote-text: #c9d1d9;
+      --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --radius: 8px;
+    }
+
+    body.theme-terminal {
+      --bg-main: #000000;
+      --bg-chat: #030803;
+      --bg-panel: #071107;
+      --bg-input: #000000;
+      --border: #1b4d1b;
+      --text-main: #39ff14;
+      --text-muted: #1e8f1e;
+      --accent: #39ff14;
+      --btn-primary: #0f3d0f;
+      --btn-primary-hover: #196619;
+      --btn-secondary: #071607;
+      --msg-local: #0d330d;
+      --msg-local-text: #39ff14;
+      --msg-remote: #051205;
+      --msg-remote-text: #39ff14;
+      --font-main: "Courier New", Courier, monospace;
+      --radius: 2px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-main); }
+    html, body { height: 100%; width: 100%; overflow: hidden; background: var(--bg-main); color: var(--text-main); }
+
     #app-container {
       display: flex;
       flex-direction: column;
       height: 100dvh;
       width: 100%;
-      color: #c9d1d9;
       position: relative;
     }
-    
-    /* In-App Floating Notification Banner */
+
+    /* Toast Banner */
     #inapp-toast {
       position: absolute;
       top: 10px;
       left: 12px;
       right: 12px;
-      background: #1f6feb;
-      color: white;
+      background: var(--msg-local);
+      color: var(--msg-local-text);
+      border: 1px solid var(--border);
       padding: 10px 14px;
-      border-radius: 8px;
+      border-radius: var(--radius);
       box-shadow: 0 4px 15px rgba(0,0,0,0.6);
       display: none;
       align-items: center;
       justify-content: space-between;
       z-index: 1000;
-      animation: slideDown 0.3s ease;
+      animation: slideDown 0.25s ease;
     }
     @keyframes slideDown {
-      from { transform: translateY(-30px); opacity: 0; }
+      from { transform: translateY(-25px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
 
     /* Login Modal */
-    #auth-screen { position: fixed; inset: 0; background: #0d1117; display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
-    .auth-card { background: #161b22; border: 1px solid #30363d; padding: 24px; border-radius: 8px; width: 100%; max-width: 340px; text-align: center; }
-    .auth-card input { width: 100%; padding: 10px; margin: 10px 0; background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 4px; outline: none; font-size: 13px; }
-    
+    #auth-screen { position: fixed; inset: 0; background: var(--bg-main); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+    .auth-card { background: var(--bg-panel); border: 1px solid var(--border); padding: 24px; border-radius: var(--radius); width: 100%; max-width: 340px; text-align: center; }
+    .auth-card input { width: 100%; padding: 10px; margin: 10px 0; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); border-radius: 4px; outline: none; font-size: 13px; }
+    .terminal-boot { display: none; text-align: left; font-size: 11px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5; border-bottom: 1px dashed var(--border); padding-bottom: 8px; }
+    body.theme-terminal .terminal-boot { display: block; }
+
     /* Header */
-    header { background: #161b22; border-bottom: 1px solid #30363d; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
-    .user-info { display: flex; align-items: center; gap: 8px; font-size: 14px; }
-    .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #8b949e; display: inline-block; }
-    .status-online { background: #2ea043; }
-    .e2ee-badge { font-size: 11px; background: rgba(46, 160, 67, 0.15); color: #3fb950; border: 1px solid rgba(46, 160, 67, 0.4); padding: 2px 7px; border-radius: 10px; font-family: monospace; }
-    
+    header { background: var(--bg-panel); border-bottom: 1px solid var(--border); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+    .user-info { display: flex; align-items: center; gap: 7px; font-size: 13px; overflow: hidden; }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-muted); display: inline-block; flex-shrink: 0; }
+    .status-online { background: #2ea043; box-shadow: 0 0 6px #2ea043; }
+    .e2ee-badge { font-size: 10px; background: rgba(46, 160, 67, 0.15); color: #3fb950; border: 1px solid rgba(46, 160, 67, 0.4); padding: 2px 6px; border-radius: 10px; white-space: nowrap; }
+
     /* Room Controls */
-    .controls { background: #161b22; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid #30363d; font-size: 13px; align-items: center; flex-shrink: 0; }
-    .controls input { padding: 6px 8px; background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 4px; outline: none; font-size: 13px; }
-    #room-code-input { width: 88px; }
-    #room-key-input { width: 115px; font-family: monospace; }
-    
-    button { background: #238636; color: white; border: none; padding: 7px 10px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px; }
-    button:hover { background: #2ea043; }
+    .controls { background: var(--bg-panel); padding: 7px 10px; display: flex; flex-wrap: wrap; gap: 5px; border-bottom: 1px solid var(--border); font-size: 12px; align-items: center; flex-shrink: 0; }
+    .controls input { padding: 6px 8px; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); border-radius: 4px; outline: none; font-size: 12px; }
+    #room-code-input { width: 82px; }
+    #room-key-input { width: 105px; font-family: monospace; }
+
+    button { background: var(--btn-primary); color: #ffffff; border: 1px solid transparent; padding: 6px 9px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px; }
+    button:hover { background: var(--btn-primary-hover); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-secondary { background: #21262d; border: 1px solid #30363d; }
-    .btn-secondary:hover { background: #30363d; }
+    body.theme-terminal button { color: var(--text-main); border-color: var(--border); }
+    .btn-secondary { background: var(--btn-secondary); border: 1px solid var(--border); }
+    .btn-secondary:hover { opacity: 0.85; }
     .btn-share { background: #1f6feb; }
-    .btn-share:hover { background: #388bfd; }
-    .btn-users { background: #30363d; padding: 6px 10px; font-size: 13px; display: flex; align-items: center; gap: 4px; }
-    .btn-users:hover { background: #484f58; }
+    body.theme-terminal .btn-share { background: var(--btn-primary); }
+    .btn-danger { background: #da3633; color: #fff; border: none; }
+    .btn-users { background: var(--btn-secondary); border: 1px solid var(--border); padding: 5px 9px; font-size: 12px; display: flex; align-items: center; gap: 4px; }
 
     /* Chat Area */
-    #chat-box { flex: 1; min-height: 0; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background: #010409; }
-    
-    .msg-wrapper { display: flex; flex-direction: column; position: relative; width: 100%; transition: opacity 0.25s ease, transform 0.25s ease; }
-    .msg { 
-      max-width: 78%; 
-      padding: 7px 10px 5px 10px; 
-      border-radius: 8px; 
-      font-size: 14px; 
-      line-height: 1.4; 
-      word-break: break-word; 
+    #chat-box { flex: 1; min-height: 0; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: var(--bg-chat); }
+
+    .msg-wrapper { display: flex; flex-direction: column; position: relative; width: 100%; }
+    .msg {
+      max-width: 82%;
+      padding: 8px 10px 6px 10px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      line-height: 1.4;
+      word-break: break-word;
       position: relative;
       touch-action: pan-y;
       transition: transform 0.15s ease-out;
     }
-    .local { background: #1f6feb; color: white; align-self: flex-end; }
-    .remote { background: #21262d; color: #c9d1d9; align-self: flex-start; border: 1px solid #30363d; }
+    .local { background: var(--msg-local); color: var(--msg-local-text); align-self: flex-end; border: 1px solid transparent; }
+    .remote { background: var(--msg-remote); color: var(--msg-remote-text); align-self: flex-start; border: 1px solid var(--border); }
+    body.theme-terminal .local { border-color: var(--border); }
     .msg-locked { border: 1px dashed #f85149; color: #ff7b72; font-style: italic; font-size: 12px; }
-    .msg-deleted { background: transparent !important; border: 1px dashed #30363d !important; color: #8b949e !important; font-style: italic; font-size: 12px; padding: 6px 10px; }
-    .sender-name { font-size: 11px; color: #58a6ff; font-weight: bold; margin-bottom: 2px; }
-    
+    .msg-deleted { background: transparent !important; border: 1px dashed var(--border) !important; color: var(--text-muted) !important; font-style: italic; font-size: 12px; padding: 6px 10px; }
+    .sender-name { font-size: 11px; color: var(--accent); font-weight: bold; margin-bottom: 3px; }
+
     .reply-quote {
-      background: rgba(0, 0, 0, 0.25);
-      border-left: 3px solid #58a6ff;
+      background: rgba(0, 0, 0, 0.28);
+      border-left: 3px solid var(--accent);
       padding: 4px 8px;
       border-radius: 4px;
       margin-bottom: 5px;
       font-size: 11px;
     }
-    .reply-quote-sender { font-weight: bold; color: #58a6ff; margin-bottom: 1px; }
-    .reply-quote-text { color: #8b949e; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 200px; }
+    .reply-quote-sender { font-weight: bold; color: var(--accent); margin-bottom: 1px; }
+    .reply-quote-text { color: var(--text-muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 210px; }
+
+    /* Media Inside Bubbles */
+    .chat-img { max-width: 100%; max-height: 240px; border-radius: 6px; display: block; margin: 4px 0; cursor: pointer; border: 1px solid rgba(255,255,255,0.15); }
+    .chat-file-card { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.25); padding: 7px 10px; border-radius: 6px; margin: 4px 0; border: 1px solid rgba(255,255,255,0.15); text-decoration: none; color: inherit; font-size: 12px; }
+    .chat-audio { width: 215px; max-width: 100%; height: 34px; margin: 4px 0; display: block; }
 
     .msg-content { display: inline-block; }
     .msg-meta {
@@ -113,52 +162,85 @@
       margin-left: 10px;
       white-space: nowrap;
     }
-    .msg-time { 
-      font-size: 10px; 
-      color: rgba(255, 255, 255, 0.65); 
-    }
-    .msg-delete-btn {
-      background: none;
-      border: none;
-      color: rgba(255, 255, 255, 0.65);
-      font-size: 11px;
+    .ttl-tag { font-size: 10px; background: rgba(0,0,0,0.3); padding: 1px 5px; border-radius: 8px; color: #f0883e; }
+    .msg-time { font-size: 10px; opacity: 0.7; }
+    .msg-action-btn {
+      background: none !important;
+      border: none !important;
+      color: inherit;
+      opacity: 0.75;
+      font-size: 12px;
       padding: 0 2px;
       cursor: pointer;
       line-height: 1;
-      transition: color 0.15s ease, transform 0.15s ease;
     }
-    .msg-delete-btn:hover {
-      background: none;
-      color: #ff7b72;
-      transform: scale(1.15);
+    .msg-action-btn:hover { opacity: 1; transform: scale(1.15); }
+
+    /* Emoji Reaction Bar & Pills */
+    .reaction-picker {
+      display: none;
+      gap: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 20px;
+      margin-top: 4px;
+      width: fit-content;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+    .local + .reaction-picker { align-self: flex-end; }
+    .remote + .reaction-picker { align-self: flex-start; }
+    .reaction-picker span { cursor: pointer; font-size: 15px; transition: transform 0.12s; }
+    .reaction-picker span:hover { transform: scale(1.25); }
+
+    .reaction-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 3px;
+    }
+    .msg-wrapper.is-local .reaction-pills { justify-content: flex-end; }
+    .msg-wrapper.is-remote .reaction-pills { justify-content: flex-start; }
+    .reaction-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1px 6px;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .reaction-pill.reacted-me { border-color: var(--accent); background: rgba(88, 166, 255, 0.15); }
+
+    /* Seen Receipt */
+    #seen-bar {
+      text-align: right;
+      font-size: 10px;
+      color: var(--text-muted);
+      padding: 2px 14px;
+      background: var(--bg-chat);
+      flex-shrink: 0;
+      min-height: 16px;
     }
 
-    .system { align-self: center; font-size: 11px; color: #8b949e; background: none; text-align: center; }
+    .system { align-self: center; font-size: 11px; color: var(--text-muted); background: none; text-align: center; }
 
     /* Live Typing Indicator Bar */
     #typing-bar {
       display: none;
-      background: #0d1117;
-      border-top: 1px solid #21262d;
+      background: var(--bg-main);
+      border-top: 1px solid var(--border);
       padding: 4px 14px;
-      font-size: 12px;
-      color: #58a6ff;
+      font-size: 11px;
+      color: var(--accent);
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
     }
-    .typing-dots {
-      display: inline-flex;
-      gap: 3px;
-      align-items: center;
-    }
-    .typing-dots span {
-      width: 4px;
-      height: 4px;
-      background: #58a6ff;
-      border-radius: 50%;
-      animation: typingBounce 1.2s infinite ease-in-out;
-    }
+    .typing-dots { display: inline-flex; gap: 3px; align-items: center; }
+    .typing-dots span { width: 4px; height: 4px; background: var(--accent); border-radius: 50%; animation: typingBounce 1.2s infinite ease-in-out; }
     .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
     .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
     @keyframes typingBounce {
@@ -168,29 +250,49 @@
 
     #reply-preview-bar {
       display: none;
-      background: #161b22;
-      border-top: 1px solid #30363d;
-      border-left: 4px solid #58a6ff;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
       padding: 6px 12px;
       font-size: 12px;
       justify-content: space-between;
       align-items: center;
       flex-shrink: 0;
     }
-    .reply-preview-info strong { color: #58a6ff; }
-    .reply-preview-info span { color: #8b949e; display: block; max-width: 250px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    .reply-close-btn { cursor: pointer; color: #8b949e; font-size: 16px; padding: 2px 6px; }
+    .reply-preview-info strong { color: var(--accent); }
+    .reply-preview-info span { color: var(--text-muted); display: block; max-width: 250px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .reply-close-btn { cursor: pointer; color: var(--text-muted); font-size: 16px; padding: 2px 6px; }
 
-    #chat-form { display: flex; padding: 10px 14px; background: #161b22; border-top: 1px solid #30363d; gap: 8px; flex-shrink: 0; }
-    #msg-input { flex: 1; padding: 10px 14px; background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 4px; outline: none; font-size: 14px; }
+    /* Bottom Composer */
+    #chat-form { display: flex; padding: 8px 10px; background: var(--bg-panel); border-top: 1px solid var(--border); gap: 6px; align-items: center; flex-shrink: 0; }
+    .tool-icon-btn { background: var(--btn-secondary); border: 1px solid var(--border); color: var(--text-main); padding: 8px 9px; border-radius: 4px; font-size: 14px; flex-shrink: 0; }
+    .tool-icon-btn.recording { background: #da3633; color: #fff; border-color: #ff7b72; animation: pulseRec 1s infinite; }
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    #ttl-select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 4px;
+      border-radius: 4px;
+      font-size: 11px;
+      outline: none;
+      flex-shrink: 0;
+    }
+    #msg-input { flex: 1; min-width: 0; padding: 9px 11px; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); border-radius: 4px; outline: none; font-size: 14px; }
 
-    #users-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50; align-items: center; justify-content: center; padding: 15px; }
-    .users-card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; width: 100%; max-width: 320px; overflow: hidden; }
-    .users-card-header { padding: 12px 16px; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center; }
-    .users-list { max-height: 250px; overflow-y: auto; padding: 10px 16px; display: flex; flex-direction: column; gap: 10px; }
-    .user-row { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
-    .user-left { display: flex; align-items: center; gap: 8px; }
-    .badge-admin { background: #d29922; color: black; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 10px; }
+    /* Users & Admin Modal */
+    #users-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 50; align-items: center; justify-content: center; padding: 15px; }
+    .users-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); width: 100%; max-width: 340px; overflow: hidden; }
+    .users-card-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .users-list { max-height: 260px; overflow-y: auto; padding: 10px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .user-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; gap: 6px; }
+    .user-left { display: flex; align-items: center; gap: 6px; overflow: hidden; }
+    .badge-admin { background: #d29922; color: #000; font-size: 10px; font-weight: bold; padding: 1px 5px; border-radius: 8px; }
+    .btn-kick { background: #da3633; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+    .admin-footer { padding: 10px 16px; border-top: 1px solid var(--border); display: none; justify-content: space-between; align-items: center; background: rgba(218, 54, 51, 0.08); }
   </style>
 </head>
 <body>
@@ -204,14 +306,19 @@
   <!-- Login Modal -->
   <div id="auth-screen">
     <div class="auth-card">
-      <h3 style="margin-bottom: 8px; color: #58a6ff;">Enter Account</h3>
-      <p style="font-size: 12px; color: #8b949e; margin-bottom: 10px;" id="auth-status-text">Connecting...</p>
+      <div class="terminal-boot">
+        [21] init: unauthorized<br>
+        &gt; mode: e2ee-aes256gcm<br>
+        &gt; scope: strict
+      </div>
+      <h3 style="margin-bottom: 8px; color: var(--accent);">Enter Account</h3>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;" id="auth-status-text">Connecting...</p>
       <input type="text" id="username-input" placeholder="Choose a Username..." autocomplete="off" />
       <button id="login-submit-btn" style="width: 100%; margin-top: 5px;" onclick="handleLogin()" disabled>Please wait...</button>
     </div>
   </div>
 
-  <!-- Connected Users Popup Modal -->
+  <!-- Connected Users & Admin Controls Modal -->
   <div id="users-modal" onclick="closeUsersModal(event)">
     <div class="users-card" onclick="event.stopPropagation()">
       <div class="users-card-header">
@@ -219,7 +326,11 @@
         <span style="cursor: pointer; font-size: 18px;" onclick="toggleUsersModal()">✕</span>
       </div>
       <div class="users-list" id="users-list-container">
-        <span style="font-size: 12px; color: #8b949e;">Connecting room...</span>
+        <span style="font-size: 12px; color: var(--text-muted);">Connecting room...</span>
+      </div>
+      <div class="admin-footer" id="admin-controls-bar">
+        <span style="font-size: 11px; color: var(--text-muted);">👑 Room Admin</span>
+        <button class="btn-danger" onclick="clearRoomChat()">🧹 Clear Chat</button>
       </div>
     </div>
   </div>
@@ -229,9 +340,10 @@
       <div class="user-info">
         <span class="status-dot status-online"></span>
         <strong id="display-user">User</strong>
-        <span class="e2ee-badge" id="e2ee-status">🔒 AES-GCM</span>
+        <span class="e2ee-badge" id="e2ee-status">🔒 E2EE</span>
       </div>
-      <div style="display: flex; align-items: center; gap: 8px;">
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <button class="btn-secondary" style="padding: 5px 8px; font-size: 11px;" onclick="toggleTheme()" title="Switch UI Theme">&gt;_</button>
         <button class="btn-users" onclick="toggleUsersModal()">👥 <span id="user-count-badge">0</span></button>
       </div>
     </header>
@@ -245,6 +357,7 @@
     </div>
 
     <div id="chat-box"></div>
+    <div id="seen-bar"></div>
 
     <!-- Live Typing Indicator Bar -->
     <div id="typing-bar">
@@ -261,7 +374,15 @@
     </div>
 
     <form id="chat-form">
-      <input type="text" id="msg-input" placeholder="Encrypted message..." autocomplete="off" required />
+      <input type="file" id="file-picker" style="display:none" accept="image/*,.pdf,.txt,.zip,.doc,.docx" onchange="handleFileSelected(event)" />
+      <button type="button" class="tool-icon-btn" onclick="document.getElementById('file-picker').click()" title="Send Encrypted Photo or File">📎</button>
+      <button type="button" class="tool-icon-btn" id="mic-btn" onclick="toggleVoiceRecording()" title="Record Voice Note">🎙️</button>
+      <select id="ttl-select" title="Disappearing Message Timer">
+        <option value="0">⏱️ Off</option>
+        <option value="30">30s</option>
+        <option value="300">5m</option>
+      </select>
+      <input type="text" id="msg-input" placeholder="Encrypted message..." autocomplete="off" />
       <button type="submit">Send</button>
     </form>
   </div>
@@ -295,18 +416,36 @@
     let roomAdminUid = "";
     let activeRoomRef = null;
     let statusRefs = new Map();
+    let reactionRefs = new Map();
     let selectedReply = null;
     let knownUids = new Set();
     let isInitialUsersLoaded = false;
     let isInitialMessagesLoaded = false;
     let swRegistration = null;
     let toastTimer = null;
+    let latestMsgId = null;
 
     let isTypingLocal = false;
     let typingTimeout = null;
 
+    // Voice Note Recorder State
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+
     const chatBox = document.getElementById("chat-box");
     const msgInput = document.getElementById("msg-input");
+
+    // Restore Theme Preference
+    if (localStorage.getItem("ipchat_theme") === "terminal") {
+      document.body.classList.add("theme-terminal");
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("theme-terminal");
+      const isTerm = document.body.classList.contains("theme-terminal");
+      localStorage.setItem("ipchat_theme", isTerm ? "terminal" : "default");
+    }
 
     function sanitizeFirebaseKey(str) {
       return str.replace(/[.#$\/\[\]]/g, "_");
@@ -331,7 +470,7 @@
       }
     });
 
-    auth.signInAnonymously().catch((err) => {
+    auth.signInAnonymously().catch(() => {
       const statusEl = document.getElementById("auth-status-text");
       statusEl.style.color = "#ff7b72";
       statusEl.textContent = "Firebase Console mein Anonymous Auth enable karein.";
@@ -346,8 +485,9 @@
     function bufToBase64(buffer) {
       const bytes = new Uint8Array(buffer);
       let binary = '';
-      for (let i = 0; i < bytes.byteLength; i++) {
-        binary += String.fromCharCode(bytes[i]);
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
       }
       return btoa(binary);
     }
@@ -369,16 +509,9 @@
         false,
         ["deriveKey"]
       );
-
       const salt = textEncoder.encode(`ipchat-v1-room-${roomCode}`);
-
       return crypto.subtle.deriveKey(
-        {
-          name: "PBKDF2",
-          salt: salt,
-          iterations: 100000,
-          hash: "SHA-256"
-        },
+        { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
         rawKeyMaterial,
         { name: "AES-GCM", length: 256 },
         false,
@@ -390,30 +523,15 @@
       if (!cryptoKey) throw new Error("Encryption key not initialized");
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const encodedData = textEncoder.encode(JSON.stringify(plainObj));
-
-      const ciphertext = await crypto.subtle.encrypt(
-        { name: "AES-GCM", iv: iv },
-        cryptoKey,
-        encodedData
-      );
-
-      return {
-        iv: bufToBase64(iv),
-        cipher: bufToBase64(ciphertext)
-      };
+      const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, cryptoKey, encodedData);
+      return { iv: bufToBase64(iv), cipher: bufToBase64(ciphertext) };
     }
 
     async function decryptPayload(ivB64, cipherB64) {
       if (!cryptoKey) throw new Error("Decryption key missing");
       const iv = new Uint8Array(base64ToBuf(ivB64));
       const ciphertext = base64ToBuf(cipherB64);
-
-      const decryptedBuffer = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: iv },
-        cryptoKey,
-        ciphertext
-      );
-
+      const decryptedBuffer = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, cryptoKey, ciphertext);
       return JSON.parse(textDecoder.decode(decryptedBuffer));
     }
 
@@ -461,7 +579,7 @@
       const blob = new Blob([swCode], { type: 'application/javascript' });
       navigator.serviceWorker.register(URL.createObjectURL(blob))
         .then(reg => { swRegistration = reg; })
-        .catch(err => console.log('SW registration error', err));
+        .catch(() => {});
     }
 
     function requestNotificationPermission() {
@@ -474,12 +592,10 @@
       const toast = document.getElementById("inapp-toast");
       const toastText = document.getElementById("toast-text");
       toastText.textContent = "";
-
       const strong = document.createElement("strong");
       strong.textContent = sender;
       toastText.appendChild(strong);
       toastText.appendChild(document.createTextNode(`: ${message}`));
-
       toast.style.display = "flex";
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { toast.style.display = "none"; }, 4000);
@@ -492,13 +608,8 @@
     function notifyAlert(title, message) {
       playBeep();
       showToast(title, message);
-
       if ("Notification" in window && Notification.permission === "granted") {
-        const options = {
-          body: message,
-          vibrate: [200, 100, 200]
-        };
-
+        const options = { body: message, vibrate: [200, 100, 200] };
         if (swRegistration && swRegistration.showNotification) {
           swRegistration.showNotification(title, options);
         } else {
@@ -508,13 +619,12 @@
     }
 
     // ==========================================
-    // TYPING INDICATOR HANDLERS
+    // TYPING INDICATOR & READ RECEIPTS
     // ==========================================
     function setTypingState(typing) {
       if (!activeRoomRef || !currentUid) return;
       if (isTypingLocal === typing) return;
       isTypingLocal = typing;
-
       const userTypingRef = activeRoomRef.child(`typing/${currentUid}`);
       if (typing) {
         userTypingRef.onDisconnect().remove();
@@ -527,13 +637,10 @@
     msgInput.addEventListener("input", () => {
       if (!activeRoomRef) return;
       const hasText = msgInput.value.trim().length > 0;
-
       if (hasText) {
         setTypingState(true);
         clearTimeout(typingTimeout);
-        typingTimeout = setTimeout(() => {
-          setTypingState(false);
-        }, 2500);
+        typingTimeout = setTimeout(() => setTypingState(false), 2500);
       } else {
         clearTimeout(typingTimeout);
         setTypingState(false);
@@ -545,9 +652,222 @@
       setTypingState(false);
     });
 
+    function markLatestAsSeen(msgId) {
+      if (!activeRoomRef || !currentUid || !msgId) return;
+      if (document.visibilityState === "hidden") return;
+      activeRoomRef.child(`readReceipts/${currentUid}`).set({
+        name: currentUser,
+        lastSeenMsgId: msgId,
+        at: firebase.database.ServerValue.TIMESTAMP
+      }).catch(() => {});
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && latestMsgId) {
+        markLatestAsSeen(latestMsgId);
+      }
+    });
+
     // ==========================================
-    // MESSAGE DELETE & RENDERING
+    // ENCRYPTED FILE, IMAGE & VOICE NOTE HELPERS
     // ==========================================
+    function compressImageToDataUrl(file, maxDim = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function sendEncryptedPacket(sensitiveData) {
+      if (!activeRoom || !cryptoKey || !currentUid) {
+        alert("Pehle Room Code aur Secret Key daal kar Connect karein!");
+        return;
+      }
+
+      const ttlSeconds = parseInt(document.getElementById("ttl-select").value, 10) || 0;
+      if (ttlSeconds > 0) {
+        sensitiveData.expiresAt = Date.now() + ttlSeconds * 1000;
+      }
+
+      const encrypted = await encryptPayload(sensitiveData);
+      const firebasePayload = {
+        sender: currentUser,
+        senderUid: currentUid,
+        iv: encrypted.iv,
+        cipher: encrypted.cipher,
+        timestamp: firebase.database.ServerValue.TIMESTAMP
+      };
+
+      const newRef = await db.ref(`/rooms/${activeRoom}/messages`).push(firebasePayload);
+
+      // Schedule auto-deletion if disappearing timer was selected
+      if (ttlSeconds > 0 && newRef.key) {
+        setTimeout(() => {
+          if (activeRoomRef) {
+            activeRoomRef.child(`messages/${newRef.key}`).remove().catch(() => {});
+          }
+        }, ttlSeconds * 1000);
+      }
+    }
+
+    async function handleFileSelected(e) {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+
+      if (!activeRoom || !cryptoKey) {
+        return alert("Pehle Room mein Connect karein!");
+      }
+
+      try {
+        if (file.type.startsWith("image/")) {
+          const compressedDataUrl = await compressImageToDataUrl(file);
+          await sendEncryptedPacket({
+            type: "image",
+            text: "📷 Photo",
+            fileName: file.name,
+            dataUrl: compressedDataUrl,
+            replyTo: selectedReply ? { sender: selectedReply.sender, text: selectedReply.text } : null
+          });
+        } else {
+          if (file.size > 1.5 * 1024 * 1024) {
+            return alert("Max file size 1.5 MB allowed hai!");
+          }
+          const dataUrl = await fileToDataUrl(file);
+          await sendEncryptedPacket({
+            type: "file",
+            text: `📎 ${file.name}`,
+            fileName: file.name,
+            fileSize: `${(file.size / 1024).toFixed(1)} KB`,
+            dataUrl: dataUrl,
+            replyTo: selectedReply ? { sender: selectedReply.sender, text: selectedReply.text } : null
+          });
+        }
+        cancelReply();
+      } catch (err) {
+        alert("File encrypt/send karne mein error aaya.");
+      }
+    }
+
+    async function toggleVoiceRecording() {
+      if (!activeRoom || !cryptoKey) {
+        return alert("Pehle Room mein Connect karein!");
+      }
+
+      const micBtn = document.getElementById("mic-btn");
+
+      if (!isRecording) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+
+          mediaRecorder.ondataavailable = (ev) => {
+            if (ev.data.size > 0) audioChunks.push(ev.data);
+          };
+
+          mediaRecorder.onstop = async () => {
+            stream.getTracks().forEach(t => t.stop());
+            const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+            if (audioBlob.size > 1.5 * 1024 * 1024) {
+              return alert("Voice note bahut lamba hai (Max 1.5 MB).");
+            }
+            const dataUrl = await fileToDataUrl(audioBlob);
+            await sendEncryptedPacket({
+              type: "audio",
+              text: "🎙️ Voice Note",
+              dataUrl: dataUrl,
+              replyTo: selectedReply ? { sender: selectedReply.sender, text: selectedReply.text } : null
+            });
+            cancelReply();
+          };
+
+          mediaRecorder.start();
+          isRecording = true;
+          micBtn.classList.add("recording");
+          micBtn.textContent = "⏹️";
+        } catch (err) {
+          alert("Microphone permission denied ya browser support nahi karta.");
+        }
+      } else {
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+        }
+        isRecording = false;
+        micBtn.classList.remove("recording");
+        micBtn.textContent = "🎙️";
+      }
+    }
+
+    // ==========================================
+    // REACTIONS, DELETE & RENDERING
+    // ==========================================
+    const QUICK_EMOJIS = ["👍", "❤️", "😂", "🔥"];
+
+    async function toggleReaction(msgId, emoji) {
+      if (!activeRoomRef || !currentUid) return;
+      const userReactRef = activeRoomRef.child(`messages/${msgId}/reactions/${emoji}/${currentUid}`);
+      const snap = await userReactRef.once("value");
+      if (snap.exists()) {
+        await userReactRef.remove();
+      } else {
+        await userReactRef.set(currentUser);
+      }
+    }
+
+    function renderReactionPills(msgId, reactionsObj) {
+      const container = document.getElementById(`reactions-${msgId}`);
+      if (!container) return;
+      container.innerHTML = "";
+      if (!reactionsObj) return;
+
+      Object.entries(reactionsObj).forEach(([emoji, usersMap]) => {
+        if (!usersMap) return;
+        const uids = Object.keys(usersMap);
+        if (uids.length === 0) return;
+
+        const pill = document.createElement("span");
+        pill.className = `reaction-pill ${uids.includes(currentUid) ? "reacted-me" : ""}`;
+        pill.title = Object.values(usersMap).join(", ");
+        pill.textContent = `${emoji} ${uids.length}`;
+        pill.onclick = () => toggleReaction(msgId, emoji);
+        container.appendChild(pill);
+      });
+    }
+
     function formatTime(timestamp) {
       if (!timestamp) return "";
       const date = new Date(timestamp);
@@ -573,7 +893,7 @@
       try {
         await activeRoomRef.child(`messages/${msgId}`).remove();
       } catch (err) {
-        alert("Permission denied: Sirf aap apne messages delete kar sakte hain.");
+        alert("Permission denied: Sirf aap apne ya admin ke messages delete kar sakte hain.");
       }
     }
 
@@ -585,6 +905,11 @@
         cancelReply();
       }
 
+      const picker = wrapper.querySelector(".reaction-picker");
+      if (picker) picker.remove();
+      const pills = wrapper.querySelector(".reaction-pills");
+      if (pills) pills.remove();
+
       const bubble = wrapper.querySelector(".msg");
       if (!bubble) return;
 
@@ -595,10 +920,11 @@
 
     function appendMessage(msgId, msgData, decryptionFailed = false) {
       const isMe = msgData.senderUid === currentUid;
+      const canDelete = isMe || (currentUid && currentUid === roomAdminUid);
       const timeStr = formatTime(msgData.timestamp);
-      
+
       const wrapper = document.createElement("div");
-      wrapper.className = "msg-wrapper";
+      wrapper.className = `msg-wrapper ${isMe ? "is-local" : "is-remote"}`;
       wrapper.id = `msg-${msgId}`;
 
       const div = document.createElement("div");
@@ -628,25 +954,87 @@
         div.appendChild(quoteBox);
       }
 
-      const contentSpan = document.createElement("span");
-      contentSpan.className = "msg-content";
-      contentSpan.textContent = decryptionFailed 
-        ? "🔒 Encrypted message (Wrong Secret Key)" 
-        : (msgData.text || "");
-      div.appendChild(contentSpan);
+      // Render Text, Photo, File, or Voice Note
+      if (decryptionFailed) {
+        const contentSpan = document.createElement("span");
+        contentSpan.className = "msg-content";
+        contentSpan.textContent = "🔒 Encrypted message (Wrong Secret Key)";
+        div.appendChild(contentSpan);
+      } else if (msgData.type === "image" && msgData.dataUrl) {
+        const img = document.createElement("img");
+        img.className = "chat-img";
+        img.src = msgData.dataUrl;
+        img.alt = msgData.fileName || "Photo";
+        img.onclick = () => window.open(msgData.dataUrl, "_blank");
+        div.appendChild(img);
+      } else if (msgData.type === "file" && msgData.dataUrl) {
+        const link = document.createElement("a");
+        link.className = "chat-file-card";
+        link.href = msgData.dataUrl;
+        link.download = msgData.fileName || "download";
+        link.textContent = `📄 ${msgData.fileName || "File"} (${msgData.fileSize || ""}) ⬇️`;
+        div.appendChild(link);
+      } else if (msgData.type === "audio" && msgData.dataUrl) {
+        const audio = document.createElement("audio");
+        audio.className = "chat-audio";
+        audio.controls = true;
+        audio.src = msgData.dataUrl;
+        div.appendChild(audio);
+      } else {
+        const contentSpan = document.createElement("span");
+        contentSpan.className = "msg-content";
+        contentSpan.textContent = msgData.text || "";
+        div.appendChild(contentSpan);
+      }
 
       const metaSpan = document.createElement("span");
       metaSpan.className = "msg-meta";
+
+      // Disappearing timer badge + client-side expiry enforcement
+      if (msgData.expiresAt && !decryptionFailed) {
+        const remainingMs = msgData.expiresAt - Date.now();
+        if (remainingMs <= 0) {
+          if (isMe && activeRoomRef) {
+            activeRoomRef.child(`messages/${msgId}`).remove().catch(() => {});
+          }
+          return; // Skip rendering expired messages
+        }
+        const ttlBadge = document.createElement("span");
+        ttlBadge.className = "ttl-tag";
+        ttlBadge.textContent = `⏱️ ${Math.ceil(remainingMs / 1000)}s`;
+        metaSpan.appendChild(ttlBadge);
+
+        setTimeout(() => {
+          if (isMe && activeRoomRef) {
+            activeRoomRef.child(`messages/${msgId}`).remove().catch(() => {});
+          } else {
+            markMessageDeletedInDOM(msgId);
+          }
+        }, remainingMs);
+      }
 
       const timeSpan = document.createElement("span");
       timeSpan.className = "msg-time";
       timeSpan.textContent = timeStr;
       metaSpan.appendChild(timeSpan);
 
-      if (isMe) {
+      if (!decryptionFailed) {
+        const reactBtn = document.createElement("button");
+        reactBtn.type = "button";
+        reactBtn.className = "msg-action-btn";
+        reactBtn.title = "React";
+        reactBtn.textContent = "☺";
+        reactBtn.onclick = (e) => {
+          e.stopPropagation();
+          picker.style.display = (picker.style.display === "flex") ? "none" : "flex";
+        };
+        metaSpan.appendChild(reactBtn);
+      }
+
+      if (canDelete) {
         const delBtn = document.createElement("button");
         delBtn.type = "button";
-        delBtn.className = "msg-delete-btn";
+        delBtn.className = "msg-action-btn";
         delBtn.title = "Delete message";
         delBtn.textContent = "🗑️";
         delBtn.onclick = (e) => {
@@ -657,6 +1045,40 @@
       }
 
       div.appendChild(metaSpan);
+      wrapper.appendChild(div);
+
+      // Quick Emoji Picker + Pills
+      const picker = document.createElement("div");
+      picker.className = "reaction-picker";
+      QUICK_EMOJIS.forEach(emoji => {
+        const sp = document.createElement("span");
+        sp.textContent = emoji;
+        sp.onclick = (e) => {
+          e.stopPropagation();
+          picker.style.display = "none";
+          toggleReaction(msgId, emoji);
+        };
+        picker.appendChild(sp);
+      });
+      wrapper.appendChild(picker);
+
+      const pillsContainer = document.createElement("div");
+      pillsContainer.className = "reaction-pills";
+      pillsContainer.id = `reactions-${msgId}`;
+      wrapper.appendChild(pillsContainer);
+
+      if (msgData.reactions) {
+        renderReactionPills(msgId, msgData.reactions);
+      }
+
+      // Live listener for reactions on this message
+      if (activeRoomRef) {
+        const rRef = activeRoomRef.child(`messages/${msgId}/reactions`);
+        reactionRefs.set(msgId, rRef);
+        rRef.on("value", (rSnap) => {
+          renderReactionPills(msgId, rSnap.val());
+        });
+      }
 
       if (!decryptionFailed) {
         let startX = 0;
@@ -678,18 +1100,17 @@
           const diffX = currentX - startX;
           div.style.transform = 'translateX(0px)';
           if (diffX > 45) {
-            initiateReply(msgId, msgData.sender, msgData.text);
+            initiateReply(msgId, msgData.sender, msgData.text || "Media");
           }
           startX = 0;
           currentX = 0;
         });
 
         div.addEventListener('dblclick', () => {
-          initiateReply(msgId, msgData.sender, msgData.text);
+          initiateReply(msgId, msgData.sender, msgData.text || "Media");
         });
       }
 
-      wrapper.appendChild(div);
       chatBox.appendChild(wrapper);
       chatBox.scrollTop = chatBox.scrollHeight;
     }
@@ -714,6 +1135,34 @@
     }
 
     // ==========================================
+    // ADMIN CONTROLS (CLEAR CHAT & KICK USER)
+    // ==========================================
+    async function clearRoomChat() {
+      if (!activeRoomRef || currentUid !== roomAdminUid) return;
+      if (!confirm("Poori room ki chat history permanently delete karein?")) return;
+      try {
+        await activeRoomRef.child("messages").remove();
+        chatBox.innerHTML = "";
+        document.getElementById("seen-bar").textContent = "";
+        appendSystem("🧹 Admin cleared the room chat.");
+        toggleUsersModal();
+      } catch (err) {
+        alert("Chat clear nahi ho payi.");
+      }
+    }
+
+    async function kickUser(targetUid, targetName) {
+      if (!activeRoomRef || currentUid !== roomAdminUid || targetUid === currentUid) return;
+      if (!confirm(`${targetName} ko room se kick karein?`)) return;
+      try {
+        await activeRoomRef.child(`kicked/${targetUid}`).set(true);
+        await activeRoomRef.child(`users/${targetUid}`).remove();
+      } catch (err) {
+        alert("User kick nahi ho paya.");
+      }
+    }
+
+    // ==========================================
     // AUTH & ROOM MANAGEMENT
     // ==========================================
     function handleLogin() {
@@ -722,7 +1171,7 @@
       if (!val) return alert("Username required!");
       currentUser = val.slice(0, 24);
       localStorage.setItem("chat_username", currentUser);
-      
+
       if (audioCtx.state === 'suspended') audioCtx.resume();
       requestNotificationPermission();
 
@@ -794,19 +1243,27 @@
       clearTimeout(typingTimeout);
       if (activeRoomRef) {
         setTypingState(false);
-        if (currentUid) activeRoomRef.child(`users/${currentUid}`).remove();
+        if (currentUid) {
+          activeRoomRef.child(`users/${currentUid}`).remove();
+          activeRoomRef.child(`kicked/${currentUid}`).off();
+        }
         activeRoomRef.child("adminUid").off();
         activeRoomRef.child("users").off();
         activeRoomRef.child("typing").off();
+        activeRoomRef.child("readReceipts").off();
         activeRoomRef.child("messages").off();
         activeRoomRef = null;
       }
       statusRefs.forEach((ref) => ref.off());
       statusRefs.clear();
+      reactionRefs.forEach((ref) => ref.off());
+      reactionRefs.clear();
       knownUids.clear();
+      latestMsgId = null;
       isInitialUsersLoaded = false;
       isInitialMessagesLoaded = false;
       document.getElementById("typing-bar").style.display = "none";
+      document.getElementById("seen-bar").textContent = "";
       cancelReply();
     }
 
@@ -820,6 +1277,12 @@
 
       const room = sanitizeFirebaseKey(rawRoom);
 
+      // Check if user was kicked from this room
+      const kickedSnap = await db.ref(`/rooms/${room}/kicked/${currentUid}`).once("value");
+      if (kickedSnap.exists()) {
+        return alert("🚫 Aapko room admin dwara is room se remove kar diya gaya hai.");
+      }
+
       cleanupRoomListeners();
 
       cryptoKey = await deriveRoomCryptoKey(room, secretKey);
@@ -830,10 +1293,21 @@
       localStorage.setItem("chat_room_key", secretKey);
 
       chatBox.innerHTML = "";
-      appendSystem(`🔐 Connected to Room ${room} (End-to-End AES-256-GCM Active)`);
+      appendSystem(`🔐 Connected to Room ${room} (AES-256-GCM + Media + Voice Active)`);
 
       const roomRef = db.ref(`/rooms/${room}`);
       activeRoomRef = roomRef;
+
+      // Kick Watchdog
+      roomRef.child(`kicked/${currentUid}`).on("value", (snap) => {
+        if (snap.exists()) {
+          cleanupRoomListeners();
+          activeRoom = "";
+          localStorage.removeItem("chat_room");
+          chatBox.innerHTML = "";
+          appendSystem("🚫 You were removed from this room by the Admin.");
+        }
+      });
 
       const adminSnap = await roomRef.child("adminUid").once("value");
       if (!adminSnap.exists()) {
@@ -844,13 +1318,25 @@
         roomAdminUid = adminSnap.val();
       }
 
+      const updateAdminUI = () => {
+        const adminBar = document.getElementById("admin-controls-bar");
+        if (adminBar) {
+          adminBar.style.display = (currentUid === roomAdminUid) ? "flex" : "none";
+        }
+      };
+      updateAdminUI();
+
       roomRef.child("adminUid").on("value", (s) => {
-        if (s.exists()) roomAdminUid = s.val();
+        if (s.exists()) {
+          roomAdminUid = s.val();
+          updateAdminUI();
+        }
       });
 
       roomRef.child(`users/${currentUid}`).set({ name: currentUser });
       roomRef.child(`users/${currentUid}`).onDisconnect().remove();
 
+      // Live Typing Listener
       roomRef.child("typing").on("value", (snap) => {
         const typingObj = snap.val() || {};
         const activeTypers = Object.entries(typingObj)
@@ -869,6 +1355,21 @@
           typingText.textContent = `${activeTypers.join(", ")} are typing...`;
           typingBar.style.display = "flex";
         }
+      });
+
+      // Read Receipts Listener
+      roomRef.child("readReceipts").on("value", (snap) => {
+        const receipts = snap.val() || {};
+        const seenBar = document.getElementById("seen-bar");
+        if (!latestMsgId) {
+          seenBar.textContent = "";
+          return;
+        }
+        const readers = Object.entries(receipts)
+          .filter(([uid, r]) => uid !== currentUid && r && r.lastSeenMsgId === latestMsgId)
+          .map(([, r]) => r.name);
+
+        seenBar.textContent = readers.length > 0 ? `✓✓ Seen by ${readers.join(", ")}` : "";
       });
 
       roomRef.child("users").once("value", (snap) => {
@@ -901,19 +1402,19 @@
           const uname = (info && info.name) ? info.name : "User";
           const isAdmin = uid === roomAdminUid;
           const emoji = isAdmin ? "👑" : "🎭";
-          
+
           const row = document.createElement("div");
           row.className = "user-row";
 
           const leftDiv = document.createElement("div");
           leftDiv.className = "user-left";
-          
+
           const emojiSpan = document.createElement("span");
           emojiSpan.textContent = emoji;
-          
+
           const nameStrong = document.createElement("strong");
           nameStrong.textContent = `${uname} ${uid === currentUid ? "(You)" : ""}`;
-          
+
           leftDiv.appendChild(emojiSpan);
           leftDiv.appendChild(nameStrong);
 
@@ -925,17 +1426,25 @@
           }
 
           const rightDiv = document.createElement("div");
-          rightDiv.style.cssText = "display: flex; align-items: center; gap: 6px;";
+          rightDiv.style.cssText = "display: flex; align-items: center; gap: 6px; flex-shrink: 0;";
 
           const dot = document.createElement("span");
           dot.className = "status-dot";
 
           const txt = document.createElement("span");
-          txt.style.cssText = "font-size: 11px; color: #8b949e;";
+          txt.style.cssText = "font-size: 11px; color: var(--text-muted);";
           txt.textContent = "Offline";
 
           rightDiv.appendChild(dot);
           rightDiv.appendChild(txt);
+
+          if (currentUid === roomAdminUid && uid !== currentUid) {
+            const kickBtn = document.createElement("button");
+            kickBtn.className = "btn-kick";
+            kickBtn.textContent = "Kick";
+            kickBtn.onclick = () => kickUser(uid, uname);
+            rightDiv.appendChild(kickBtn);
+          }
 
           row.appendChild(leftDiv);
           row.appendChild(rightDiv);
@@ -953,7 +1462,7 @@
             } else {
               dot.className = "status-dot";
               txt.textContent = "Offline";
-              txt.style.color = "#8b949e";
+              txt.style.color = "var(--text-muted)";
             }
           });
         });
@@ -963,6 +1472,7 @@
 
       messagesRef.once("value", () => {
         isInitialMessagesLoaded = true;
+        if (latestMsgId) markLatestAsSeen(latestMsgId);
       });
 
       messagesRef.on("child_added", async (snap) => {
@@ -970,10 +1480,15 @@
         const rawMsg = snap.val();
         if (!rawMsg) return;
 
+        latestMsgId = msgId;
+
         if (!rawMsg.cipher || !rawMsg.iv) {
           appendMessage(msgId, rawMsg, false);
-          if (isInitialMessagesLoaded && rawMsg.senderUid !== currentUid) {
-            notifyAlert(`IPChat - ${rawMsg.sender}`, rawMsg.text);
+          if (isInitialMessagesLoaded) {
+            markLatestAsSeen(msgId);
+            if (rawMsg.senderUid !== currentUid) {
+              notifyAlert(`IPChat - ${rawMsg.sender}`, rawMsg.text);
+            }
           }
           return;
         }
@@ -984,14 +1499,23 @@
             sender: rawMsg.sender,
             senderUid: rawMsg.senderUid,
             timestamp: rawMsg.timestamp,
+            reactions: rawMsg.reactions || null,
+            type: decrypted.type || "text",
             text: decrypted.text,
+            fileName: decrypted.fileName || null,
+            fileSize: decrypted.fileSize || null,
+            dataUrl: decrypted.dataUrl || null,
+            expiresAt: decrypted.expiresAt || null,
             replyTo: decrypted.replyTo || null
           };
 
           appendMessage(msgId, fullMsg, false);
 
-          if (isInitialMessagesLoaded && fullMsg.senderUid !== currentUid) {
-            notifyAlert(`IPChat - ${fullMsg.sender}`, fullMsg.text);
+          if (isInitialMessagesLoaded) {
+            markLatestAsSeen(msgId);
+            if (fullMsg.senderUid !== currentUid) {
+              notifyAlert(`IPChat - ${fullMsg.sender}`, fullMsg.text || "Encrypted media");
+            }
           }
         } catch (err) {
           appendMessage(msgId, {
@@ -1013,33 +1537,17 @@
       const val = msgInput.value.trim();
       if (!val) return;
 
-      if (!activeRoom || !cryptoKey) {
-        alert("Pehle Room Code aur Secret Key daal kar Connect karein!");
-        return;
-      }
-
       clearTimeout(typingTimeout);
       setTypingState(false);
 
-      const sensitiveData = {
+      await sendEncryptedPacket({
+        type: "text",
         text: val,
         replyTo: selectedReply ? {
           sender: selectedReply.sender,
           text: selectedReply.text
         } : null
-      };
-
-      const encrypted = await encryptPayload(sensitiveData);
-
-      const firebasePayload = {
-        sender: currentUser,
-        senderUid: currentUid,
-        iv: encrypted.iv,
-        cipher: encrypted.cipher,
-        timestamp: firebase.database.ServerValue.TIMESTAMP
-      };
-
-      await db.ref(`/rooms/${activeRoom}/messages`).push(firebasePayload);
+      });
 
       cancelReply();
       msgInput.value = "";
