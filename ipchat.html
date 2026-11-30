@@ -96,10 +96,9 @@
 
     /* Header */
     header { background: #161b22; border-bottom: 1px solid #30363d; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
-    .user-info { display: flex; align-items: center; gap: 7px; font-size: 13px; overflow: hidden; }
+    .user-info { display: flex; align-items: center; gap: 7px; font-size: 14px; overflow: hidden; }
     .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #8b949e; display: inline-block; flex-shrink: 0; }
     .status-online { background: #2ea043; box-shadow: 0 0 6px #2ea043; }
-    .personal-id-pill { font-size: 10px; background: rgba(88, 166, 255, 0.14); color: #58a6ff; border: 1px solid rgba(88, 166, 255, 0.35); padding: 2px 6px; border-radius: 10px; font-family: monospace; cursor: pointer; }
 
     /* Mode Switcher Tabs (Personal vs Group) */
     .mode-tabs {
@@ -111,8 +110,8 @@
     .mode-tab {
       flex: 1;
       text-align: center;
-      padding: 8px;
-      font-size: 12px;
+      padding: 9px;
+      font-size: 13px;
       font-weight: bold;
       color: #8b949e;
       cursor: pointer;
@@ -125,12 +124,24 @@
       background: #161b22;
     }
 
-    /* Controls Bar */
+    /* Group Controls Bar */
     .controls { background: #161b22; padding: 7px 10px; display: flex; flex-wrap: wrap; gap: 5px; border-bottom: 1px solid #30363d; font-size: 12px; align-items: center; flex-shrink: 0; }
     .controls input { padding: 6px 8px; background: #0d1117; border: 1px solid #30363d; color: #c9d1d9; border-radius: 4px; outline: none; font-size: 12px; }
-    #personal-target-input { width: 115px; font-family: monospace; text-transform: uppercase; }
-    #room-code-input { width: 82px; }
-    #room-key-input { width: 100px; font-family: monospace; }
+    #room-code-input { width: 85px; }
+    #room-key-input { width: 105px; font-family: monospace; }
+
+    /* Active Personal Chat Top Header */
+    #personal-active-bar {
+      display: none;
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+      padding: 8px 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .personal-partner-info { display: flex; align-items: center; gap: 10px; }
+    .btn-back { background: #21262d; border: 1px solid #30363d; color: #c9d1d9; padding: 5px 10px; border-radius: 6px; font-size: 12px; }
 
     button { background: #238636; color: #ffffff; border: 1px solid transparent; padding: 6px 9px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px; }
     button:hover { background: #2ea043; }
@@ -140,6 +151,55 @@
     .btn-share { background: #1f6feb; }
     .btn-danger { background: #da3633; color: #fff; border: none; }
     .btn-users { background: #21262d; border: 1px solid #30363d; padding: 5px 8px; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+
+    /* WhatsApp-Style Personal Chats List View */
+    #personal-list-view {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      background: #010409;
+      display: flex;
+      flex-direction: column;
+    }
+    .chat-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border-bottom: 1px solid #21262d;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .chat-list-item:hover { background: #161b22; }
+    .chat-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #1f6feb;
+      color: #fff;
+      font-weight: bold;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .chat-item-left { display: flex; align-items: center; gap: 12px; overflow: hidden; flex: 1; }
+    .chat-item-meta { display: flex; flex-direction: column; overflow: hidden; flex: 1; }
+    .chat-item-name { font-size: 15px; font-weight: bold; color: #f0f6fc; display: flex; align-items: center; gap: 6px; }
+    .chat-item-sub { font-size: 12px; color: #8b949e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .chat-item-time { font-size: 11px; color: #8b949e; flex-shrink: 0; margin-left: 8px; }
+    .empty-chats-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 30px 20px;
+      gap: 12px;
+      color: #8b949e;
+    }
 
     /* Pinned Banner */
     #pinned-banner {
@@ -156,7 +216,7 @@
     .pinned-text { color: #e3b341; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
     /* Chat Area */
-    #chat-box { flex: 1; min-height: 0; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #010409; }
+    #chat-box { flex: 1; min-height: 0; padding: 14px; overflow-y: auto; display: none; flex-direction: column; gap: 10px; background: #010409; }
 
     .msg-wrapper { display: flex; flex-direction: column; position: relative; width: 100%; }
     .msg {
@@ -266,6 +326,7 @@
     .reaction-pill.reacted-me { border-color: #58a6ff; background: rgba(88, 166, 255, 0.15); }
 
     #seen-bar {
+      display: none;
       text-align: right;
       font-size: 10px;
       color: #8b949e;
@@ -354,7 +415,7 @@
     }
 
     /* Clean Wide Bottom Composer */
-    #chat-form { display: flex; padding: 8px 10px; background: #161b22; border-top: 1px solid #30363d; gap: 8px; align-items: center; flex-shrink: 0; }
+    #chat-form { display: none; padding: 8px 10px; background: #161b22; border-top: 1px solid #30363d; gap: 8px; align-items: center; flex-shrink: 0; }
     #plus-btn {
       background: #21262d;
       border: 1px solid #30363d;
@@ -410,21 +471,21 @@
   <div id="qr-landing-screen" class="overlay-screen">
     <div class="auth-card">
       <span class="landing-badge" id="landing-type-badge">📱 QR Invite Detected</span>
-      <h3 style="margin-bottom: 6px; color: #58a6ff;" id="landing-title">Connect to IPChat</h3>
+      <h3 style="margin-bottom: 6px; color: #58a6ff;" id="landing-title">Connect on IPChat</h3>
       <p style="font-size: 12px; color: #8b949e; line-height: 1.5;" id="landing-desc">
-        Aap ek encrypted chat invite par aaye hain. App install karein ya seedha Web Chat shuru karein:
+        Encrypted chat invite mili hai. App install karein ya seedha Web Chat shuru karein:
       </p>
       <div class="landing-btn-stack">
-        <button id="landing-install-btn" style="background: #238636;" onclick="triggerPwaInstall()">📲 Install App (APK / Fullscreen)</button>
+        <button style="background: #238636;" onclick="triggerPwaInstall()">📲 Install App</button>
         <button class="btn-share" onclick="proceedToWebChat()">🌐 Continue on Web Chat</button>
       </div>
       <p style="font-size: 11px; color: #8b949e; margin-top: 12px;">
-        Install karne ke baad Home Screen se app kholen — aapka invite code auto-connect rahega.
+        Agar profile pehle se bani hai to Web Chat dabate hi seedha chat khul jayegi.
       </p>
     </div>
   </div>
 
-  <!-- Login Modal -->
+  <!-- Login Modal (Only shown if profile/username not yet created) -->
   <div id="auth-screen" class="overlay-screen">
     <div class="auth-card">
       <h3 style="margin-bottom: 8px; color: #58a6ff;">Enter Account</h3>
@@ -443,11 +504,10 @@
       </div>
       <div class="qr-body">
         <div id="qr-canvas-box"></div>
-        <div style="font-size: 13px; font-weight: bold; color: #58a6ff; font-family: monospace;" id="qr-code-label">CODE: ----</div>
-        <p style="font-size: 11px; color: #8b949e;" id="qr-help-text">
-          Koi bhi is QR ko scan karke seedha aapse personal chat kar sakta hai.
+        <p style="font-size: 12px; color: #c9d1d9;" id="qr-help-text">
+          Koi bhi is QR ko scan karke bina code daale seedha aapse personal chat kar sakta hai.
         </p>
-        <button class="btn-share" style="width: 100%;" onclick="copyCurrentQrLink()">🔗 Copy Invite Link</button>
+        <button class="btn-share" style="width: 100%;" onclick="copyCurrentQrLink()">🔗 Share / Copy Direct Link</button>
       </div>
     </div>
   </div>
@@ -474,10 +534,9 @@
       <div class="user-info">
         <span class="status-dot status-online"></span>
         <strong id="display-user">User</strong>
-        <span class="personal-id-pill" id="my-personal-code-pill" onclick="openPersonalQrModal()" title="Tap to view your Personal QR">ID: ------</span>
       </div>
       <div style="display: flex; align-items: center; gap: 6px;">
-        <button class="btn-secondary" style="padding: 5px 8px; font-size: 11px;" onclick="openPersonalQrModal()">📱 My QR</button>
+        <button class="btn-secondary" style="padding: 5px 9px; font-size: 12px;" onclick="openPersonalQrModal()">📱 My QR</button>
         <button class="btn-users" id="group-members-btn" style="display:none;" onclick="toggleUsersModal()">👥 <span id="user-count-badge">0</span></button>
       </div>
     </header>
@@ -488,20 +547,24 @@
       <div class="mode-tab" id="tab-group" onclick="switchChatMode('group')">👥 Group Chat</div>
     </div>
 
-    <!-- Personal Chat Controls -->
-    <div class="controls" id="personal-controls">
-      <input type="text" id="personal-target-input" placeholder="Partner Code" maxlength="8" />
-      <button onclick="connectPersonalChat()">Chat</button>
-      <button class="btn-secondary" onclick="openPersonalQrModal()">📱 My QR</button>
-      <button class="btn-share" onclick="sharePersonalInvite()">🔗 Share ID</button>
+    <!-- Active 1-on-1 Personal Chat Top Bar -->
+    <div id="personal-active-bar">
+      <div class="personal-partner-info">
+        <button type="button" class="btn-back" onclick="backToPersonalList()">← Chats</button>
+        <div>
+          <strong id="active-partner-name" style="font-size:14px; color:#f0f6fc;">User</strong>
+          <div id="active-partner-status" style="font-size:11px; color:#8b949e;">Encrypted 1-on-1</div>
+        </div>
+      </div>
+      <span style="font-size:11px; color:#3fb950;">🔒 E2EE</span>
     </div>
 
-    <!-- Group Chat Controls -->
+    <!-- Group Chat Controls (Original 4-Digit Code + Secret Key) -->
     <div class="controls" id="group-controls" style="display:none;">
-      <input type="text" id="room-code-input" placeholder="Group Code" />
+      <input type="text" id="room-code-input" placeholder="4-Digit Code" />
       <input type="password" id="room-key-input" placeholder="Secret Key" />
       <button onclick="joinGroupRoom()">Connect</button>
-      <button class="btn-secondary" onclick="generateNewGroup()">New</button>
+      <button class="btn-secondary" onclick="generateNewGroup()">New Code</button>
       <button class="btn-secondary" onclick="openGroupQrModal()">📱 QR</button>
       <button class="btn-share" onclick="shareGroupLink()">🔗 Share</button>
     </div>
@@ -512,6 +575,19 @@
       <span style="cursor:pointer; font-size:13px; color:#8b949e;" id="unpin-btn" onclick="unpinCurrentMessage()" title="Unpin">✕</span>
     </div>
 
+    <!-- WhatsApp-Style Personal Chat List View -->
+    <div id="personal-list-view">
+      <div class="empty-chats-box" id="empty-chats-placeholder">
+        <div style="font-size: 36px;">💬</div>
+        <strong style="color:#c9d1d9; font-size:15px;">Abhi koi Personal Chat nahi hai</strong>
+        <p style="font-size: 12px; max-width: 260px; line-height: 1.5;">
+          Apna <b>My QR</b> kisi ko scan karwayein ya kisi ka QR scan karein—unke saath direct chat yahan dikhne lagegi.
+        </p>
+        <button class="btn-share" onclick="openPersonalQrModal()">📱 Show My QR Code</button>
+      </div>
+    </div>
+
+    <!-- Active Conversation Box -->
     <div id="chat-box"></div>
     <div id="seen-bar"></div>
 
@@ -556,13 +632,13 @@
 
   <script>
     // ==========================================
-    // 1. PWA MANIFEST & SERVICE WORKER (INSTALLABLE APP)
+    // 1. PWA MANIFEST & INSTALL PROMPT
     // ==========================================
     (function setupPwaManifest() {
       const manifest = {
         name: "IPChat — Encrypted Messenger",
         short_name: "IPChat",
-        start_url: window.location.href,
+        start_url: window.location.origin + window.location.pathname,
         display: "standalone",
         background_color: "#0d1117",
         theme_color: "#0d1117",
@@ -595,7 +671,7 @@
           proceedToWebChat();
         }
       } else {
-        alert("App install karne ke liye browser ke ऊपर दाईं तरफ ⋮ (Menu) दबाएं और 'Add to Home screen' ya 'Install app' चुनें। Install hone ke baad Home Screen se IPChat kholen!");
+        alert("App install karne ke liye browser ke ऊपर दाईं तरफ ⋮ (Menu) दबाएं और 'Add to Home screen' ya 'Install app' चुनें। Install hone ke baad Home Screen se app kholen!");
       }
     }
 
@@ -616,41 +692,53 @@
     const db = firebase.database();
     const auth = firebase.auth();
 
-    // Parse Invite URL Parameters (?to=PERSONAL_CODE or ?room=GROUP#key=SECRET)
+    // Parse Direct QR Invite URL (?chat=TARGET_UID&name=TARGET_NAME or ?room=CODE#key=SECRET)
     const urlParams = new URLSearchParams(window.location.search);
     const hashParams = new URLSearchParams(window.location.hash.substring(1));
-    const invitePersonalCode = (urlParams.get("to") || "").trim().toUpperCase();
+    const inviteTargetUid = (urlParams.get("chat") || "").trim();
+    const inviteTargetName = (urlParams.get("name") || "User").trim();
     const inviteGroupRoom = (urlParams.get("room") || "").trim();
     const inviteGroupKey = (hashParams.get("key") || "").trim();
 
-    if (invitePersonalCode) {
-      localStorage.setItem("ipchat_pending_invite", JSON.stringify({ mode: "personal", target: invitePersonalCode }));
+    if (inviteTargetUid) {
+      localStorage.setItem("ipchat_pending_invite", JSON.stringify({
+        mode: "personal",
+        targetUid: inviteTargetUid,
+        targetName: inviteTargetName
+      }));
     } else if (inviteGroupRoom && inviteGroupKey) {
-      localStorage.setItem("ipchat_pending_invite", JSON.stringify({ mode: "group", room: inviteGroupRoom, key: inviteGroupKey }));
+      localStorage.setItem("ipchat_pending_invite", JSON.stringify({
+        mode: "group",
+        room: inviteGroupRoom,
+        key: inviteGroupKey
+      }));
     }
 
-    // Show QR Landing Page if opened from a QR Scan Link
-    const pendingInviteRaw = localStorage.getItem("ipchat_pending_invite");
-    if (invitePersonalCode || (inviteGroupRoom && inviteGroupKey)) {
+    // Show QR Scan Landing Page (Install App vs Web Chat)
+    if (inviteTargetUid || (inviteGroupRoom && inviteGroupKey)) {
       const landing = document.getElementById("qr-landing-screen");
       const badge = document.getElementById("landing-type-badge");
       const title = document.getElementById("landing-title");
       const desc = document.getElementById("landing-desc");
 
-      if (invitePersonalCode) {
+      if (inviteTargetUid) {
         badge.textContent = "👤 Personal Chat QR";
-        title.textContent = `Connect to ID: ${invitePersonalCode}`;
-        desc.textContent = "Is QR code se seedha personal encrypted chat shuru karne ke liye App install karein ya Web Chat chunein:";
+        title.textContent = `Chat with ${inviteTargetName}`;
+        desc.textContent = `${inviteTargetName} se direct personal chat karne ke liye App install karein ya Web Chat chunein:`;
       } else {
         badge.textContent = "👥 Group Chat QR";
         title.textContent = `Join Group: ${inviteGroupRoom}`;
-        desc.textContent = "Is encrypted group chat mein judne ke liye App install karein ya Web Chat chunein:";
+        desc.textContent = `Group ${inviteGroupRoom} mein judne ke liye App install karein ya Web Chat chunein:`;
       }
       landing.style.display = "flex";
     }
 
     function proceedToWebChat() {
       document.getElementById("qr-landing-screen").style.display = "none";
+      // Clean URL query params so refreshing doesn't re-trigger landing screen
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
     }
 
     // ==========================================
@@ -658,18 +746,20 @@
     // ==========================================
     let currentUid = null;
     let currentUser = localStorage.getItem("chat_username") || "";
-    let myPersonalCode = localStorage.getItem("ipchat_personal_code") || "";
 
     let chatMode = "personal"; // "personal" | "group"
-    let activeChannelRef = null; // Points to /personalChats/{pairId} or /rooms/{room}
-    let activeTargetLabel = "";
+    let activeChannelRef = null;
+    let activePartnerUid = null;
+    let activePartnerName = "";
+    let partnerStatusRef = null;
+    let userChatsListRef = null;
     let cryptoKey = null;
 
     let roomAdminUid = "";
     let statusRefs = new Map();
     let reactionRefs = new Map();
     let selectedReply = null;
-    let editingMessage = null; // { msgId, originalData }
+    let editingMessage = null;
     let knownUids = new Set();
     let isInitialUsersLoaded = false;
     let isInitialMessagesLoaded = false;
@@ -688,28 +778,18 @@
       return str.replace(/[.#$\/\[\]]/g, "_");
     }
 
-    function generatePersonalCode(uid) {
-      // Deterministic 6-char alphanumeric personal ID tied to user's UID
-      const clean = uid.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
-      return (clean.slice(0, 4) + clean.slice(-2)).padEnd(6, "X");
-    }
-
     // ==========================================
-    // 4. ANONYMOUS AUTH & PROFILE SETUP
+    // 4. ANONYMOUS AUTH & AUTO-LOGIN
     // ==========================================
     auth.onAuthStateChanged(async (user) => {
       if (user) {
         currentUid = user.uid;
-        if (!myPersonalCode) {
-          myPersonalCode = generatePersonalCode(currentUid);
-          localStorage.setItem("ipchat_personal_code", myPersonalCode);
-        }
-
         document.getElementById("auth-status-text").textContent = "Chat shuru karne ke liye apna username chunein";
         const loginBtn = document.getElementById("login-submit-btn");
         loginBtn.disabled = false;
         loginBtn.textContent = "Login / Continue";
 
+        // If profile already exists in localStorage, skip login modal automatically
         if (currentUser) {
           document.getElementById("username-input").value = currentUser;
           await handleLogin();
@@ -949,20 +1029,19 @@
     });
 
     // ==========================================
-    // 8. QR CODE MODAL & SHARE LINKS
+    // 8. QR CODE MODAL & SHARE LINKS (DIRECT CONNECT)
     // ==========================================
-    function showQrModal(title, codeText, helpText, shareUrl) {
+    function showQrModal(title, helpText, shareUrl) {
       currentQrShareUrl = shareUrl;
       document.getElementById("qr-modal-title").textContent = title;
-      document.getElementById("qr-code-label").textContent = codeText;
       document.getElementById("qr-help-text").textContent = helpText;
 
       const box = document.getElementById("qr-canvas-box");
       box.innerHTML = "";
       new QRCode(box, {
         text: shareUrl,
-        width: 200,
-        height: 200,
+        width: 210,
+        height: 210,
         colorDark: "#000000",
         colorLight: "#ffffff",
         correctLevel: QRCode.CorrectLevel.M
@@ -979,46 +1058,37 @@
       if (!currentQrShareUrl) return;
       if (navigator.share) {
         navigator.share({
-          title: "IPChat Invite",
-          text: "Scan or open link to chat on IPChat",
+          title: "IPChat Direct Chat",
+          text: "Scan QR or tap link to chat directly on IPChat",
           url: currentQrShareUrl
         }).catch(() => {});
       } else {
         navigator.clipboard.writeText(currentQrShareUrl);
-        alert("Invite Link Copy Ho Gayi Hai:\n" + currentQrShareUrl);
+        alert("Direct Chat Link Copy Ho Gayi Hai:\n" + currentQrShareUrl);
       }
     }
 
     function openPersonalQrModal() {
-      if (!myPersonalCode) return;
+      if (!currentUid) return;
       const baseUrl = window.location.origin + window.location.pathname;
-      const shareUrl = `${baseUrl}?to=${encodeURIComponent(myPersonalCode)}`;
+      const shareUrl = `${baseUrl}?chat=${encodeURIComponent(currentUid)}&name=${encodeURIComponent(currentUser)}`;
       showQrModal(
         `👤 ${currentUser}'s Personal QR`,
-        `PERSONAL ID: ${myPersonalCode}`,
-        "Is QR ko scan karne par user seedha aapke Personal Inbox se connect ho jayega.",
+        "Koi bhi is QR ko scan karke bina kisi code ke seedha aapse Personal Chat shuru kar sakta hai.",
         shareUrl
       );
-    }
-
-    function sharePersonalInvite() {
-      const baseUrl = window.location.origin + window.location.pathname;
-      const shareUrl = `${baseUrl}?to=${encodeURIComponent(myPersonalCode)}`;
-      currentQrShareUrl = shareUrl;
-      copyCurrentQrLink();
     }
 
     function openGroupQrModal() {
       const room = document.getElementById("room-code-input").value.trim();
       const key = document.getElementById("room-key-input").value.trim();
       if (!room || !key) {
-        return alert("Pehle Group Code aur Secret Key daalein ya 'New' dabayein!");
+        return alert("Pehle 4-Digit Code aur Secret Key daalein ya 'New Code' dabayein!");
       }
       const baseUrl = window.location.origin + window.location.pathname;
       const shareUrl = `${baseUrl}?room=${encodeURIComponent(room)}#key=${encodeURIComponent(key)}`;
       showQrModal(
-        `👥 Group QR: ${room}`,
-        `GROUP CODE: ${room}`,
+        `👥 Group QR (${room})`,
         "Is QR ko scan karke koi bhi member seedha is encrypted group mein join ho sakta hai.",
         shareUrl
       );
@@ -1028,7 +1098,7 @@
       const room = document.getElementById("room-code-input").value.trim();
       const key = document.getElementById("room-key-input").value.trim();
       if (!room || !key) {
-        return alert("Pehle 'New' dabayein ya Group Code aur Secret Key likhein!");
+        return alert("Pehle 'New Code' dabayein ya 4-Digit Code aur Secret Key likhein!");
       }
       const baseUrl = window.location.origin + window.location.pathname;
       currentQrShareUrl = `${baseUrl}?room=${encodeURIComponent(room)}#key=${encodeURIComponent(key)}`;
@@ -1080,7 +1150,7 @@
 
     async function sendEncryptedPacket(sensitiveData) {
       if (!activeChannelRef || !cryptoKey || !currentUid) {
-        alert("Pehle kisi Personal ID ya Group se Connect karein!");
+        alert("Pehle kisi chat ya group se Connect karein!");
         return;
       }
 
@@ -1099,6 +1169,23 @@
       };
 
       const newRef = await activeChannelRef.child("messages").push(firebasePayload);
+
+      // Update WhatsApp-style Recent Chat List for both participants in Personal Chat
+      if (chatMode === "personal" && activePartnerUid) {
+        const previewText = sensitiveData.text || "Encrypted message";
+        const nowTs = firebase.database.ServerValue.TIMESTAMP;
+        db.ref(`/userChats/${currentUid}/${activePartnerUid}`).update({
+          name: activePartnerName || "User",
+          lastPreview: previewText,
+          updatedAt: nowTs
+        }).catch(() => {});
+
+        db.ref(`/userChats/${activePartnerUid}/${currentUid}`).update({
+          name: currentUser,
+          lastPreview: previewText,
+          updatedAt: nowTs
+        }).catch(() => {});
+      }
 
       if (ttlSeconds > 0 && newRef.key) {
         setTimeout(() => {
@@ -1153,7 +1240,6 @@
     // ==========================================
     function renderFormattedText(container, rawText) {
       container.innerHTML = "";
-      // Split by `inline code` or https:// URLs safely without innerHTML XSS
       const tokenRegex = /(`[^`]+`|https?:\/\/[^\s<]+)/g;
       let lastIndex = 0;
       let match;
@@ -1314,7 +1400,7 @@
       const div = document.createElement("div");
       div.className = `msg ${isMe ? 'local' : 'remote'} ${decryptionFailed ? 'msg-locked' : ''}`;
 
-      if (!isMe) {
+      if (!isMe && chatMode === "group") {
         const senderEl = document.createElement("div");
         senderEl.className = "sender-name";
         senderEl.textContent = msgData.sender || "Unknown";
@@ -1569,7 +1655,7 @@
     }
 
     // ==========================================
-    // 12. CHANNEL CLEANUP & MODE SWITCHING
+    // 12. CHANNEL CLEANUP & VIEW SWITCHING
     // ==========================================
     function cleanupActiveChannel() {
       clearTimeout(typingTimeout);
@@ -1587,6 +1673,11 @@
         activeChannelRef.child("messages").off();
         activeChannelRef = null;
       }
+      if (partnerStatusRef) {
+        partnerStatusRef.off();
+        partnerStatusRef = null;
+      }
+      activePartnerUid = null;
       statusRefs.forEach((ref) => ref.off());
       statusRefs.clear();
       reactionRefs.forEach((ref) => ref.off());
@@ -1608,19 +1699,37 @@
 
       document.getElementById("tab-personal").classList.toggle("active", mode === "personal");
       document.getElementById("tab-group").classList.toggle("active", mode === "group");
-      document.getElementById("personal-controls").style.display = (mode === "personal") ? "flex" : "none";
-      document.getElementById("group-controls").style.display = (mode === "group") ? "flex" : "none";
-      document.getElementById("group-members-btn").style.display = (mode === "group") ? "flex" : "none";
 
       if (mode === "personal") {
-        appendSystem(`👤 Personal Chat Mode — Apna QR share karein ya partner ka Personal Code daalein.`);
+        document.getElementById("group-controls").style.display = "none";
+        document.getElementById("group-members-btn").style.display = "none";
+        showPersonalListView();
       } else {
-        appendSystem(`👥 Group Chat Mode — Naya group banayein ya Group Code & Secret Key se connect karein.`);
+        document.getElementById("personal-list-view").style.display = "none";
+        document.getElementById("personal-active-bar").style.display = "none";
+        document.getElementById("group-controls").style.display = "flex";
+        document.getElementById("group-members-btn").style.display = "flex";
+        document.getElementById("chat-box").style.display = "flex";
+        document.getElementById("seen-bar").style.display = "block";
+        document.getElementById("chat-form").style.display = "flex";
+        appendSystem("👥 Group Chat Mode — 4-Digit Code aur Secret Key se connect karein ya 'New Code' dabayein.");
       }
     }
 
+    function showPersonalListView() {
+      cleanupActiveChannel();
+      document.getElementById("personal-active-bar").style.display = "none";
+      document.getElementById("chat-box").style.display = "none";
+      document.getElementById("seen-bar").style.display = "none";
+      document.getElementById("chat-form").style.display = "none";
+      document.getElementById("personal-list-view").style.display = "flex";
+    }
+
+    function backToPersonalList() {
+      showPersonalListView();
+    }
+
     function attachSharedChannelListeners(channelRef) {
-      // Pinned Message Listener
       channelRef.child("pinned").on("value", async (snap) => {
         const banner = document.getElementById("pinned-banner");
         const bannerText = document.getElementById("pinned-banner-text");
@@ -1640,7 +1749,6 @@
         }
       });
 
-      // Typing Listener
       channelRef.child("typing").on("value", (snap) => {
         const typingObj = snap.val() || {};
         const activeTypers = Object.entries(typingObj)
@@ -1661,7 +1769,6 @@
         }
       });
 
-      // Read Receipts Listener
       channelRef.child("readReceipts").on("value", (snap) => {
         const receipts = snap.val() || {};
         const seenBar = document.getElementById("seen-bar");
@@ -1676,7 +1783,6 @@
         seenBar.textContent = readers.length > 0 ? `✓✓ Seen by ${readers.join(", ")}` : "";
       });
 
-      // Messages (Add, Edit, Delete)
       const messagesRef = channelRef.child("messages");
 
       messagesRef.once("value", () => {
@@ -1757,43 +1863,133 @@
     }
 
     // ==========================================
-    // 13. PERSONAL CHAT CONNECTION (1-ON-1)
+    // 13. WHATSAPP-STYLE PERSONAL CHAT LIST & 1-ON-1 VIEW
     // ==========================================
-    async function connectPersonalChat(overrideCode = null) {
+    function subscribeToPersonalChatList() {
       if (!currentUid) return;
-      const rawTarget = (overrideCode || document.getElementById("personal-target-input").value).trim().toUpperCase();
-      if (!rawTarget) return alert("Partner ka Personal Code daalein!");
+      if (userChatsListRef) userChatsListRef.off();
 
-      const targetCode = sanitizeFirebaseKey(rawTarget);
-      document.getElementById("personal-target-input").value = targetCode;
+      userChatsListRef = db.ref(`/userChats/${currentUid}`);
+      userChatsListRef.on("value", (snap) => {
+        const listContainer = document.getElementById("personal-list-view");
+        const placeholder = document.getElementById("empty-chats-placeholder");
+        const val = snap.val();
 
-      // Sort the two personal codes alphabetically so both users derive the exact same pairId & AES key
-      const sortedPair = [myPersonalCode, targetCode].sort();
-      const pairId = `${sortedPair[0]}_${sortedPair[1]}`;
+        // Remove existing chat rows while keeping the empty placeholder node
+        Array.from(listContainer.querySelectorAll(".chat-list-item")).forEach(el => el.remove());
+
+        if (!val) {
+          placeholder.style.display = "flex";
+          return;
+        }
+
+        const entries = Object.entries(val).sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
+        if (entries.length === 0) {
+          placeholder.style.display = "flex";
+          return;
+        }
+
+        placeholder.style.display = "none";
+
+        entries.forEach(([partnerUid, info]) => {
+          const pName = (info && info.name) ? info.name : "User";
+          const preview = (info && info.lastPreview) ? info.lastPreview : "Tap to open chat";
+          const timeStr = (info && info.updatedAt) ? formatTime(info.updatedAt) : "";
+
+          const item = document.createElement("div");
+          item.className = "chat-list-item";
+          item.onclick = () => openPersonalConversation(partnerUid, pName);
+
+          const left = document.createElement("div");
+          left.className = "chat-item-left";
+
+          const avatar = document.createElement("div");
+          avatar.className = "chat-avatar";
+          avatar.textContent = pName.charAt(0).toUpperCase();
+
+          const meta = document.createElement("div");
+          meta.className = "chat-item-meta";
+
+          const nameRow = document.createElement("div");
+          nameRow.className = "chat-item-name";
+          nameRow.textContent = pName;
+
+          const subRow = document.createElement("div");
+          subRow.className = "chat-item-sub";
+          subRow.textContent = preview;
+
+          meta.appendChild(nameRow);
+          meta.appendChild(subRow);
+
+          left.appendChild(avatar);
+          left.appendChild(meta);
+
+          const timeEl = document.createElement("span");
+          timeEl.className = "chat-item-time";
+          timeEl.textContent = timeStr;
+
+          item.appendChild(left);
+          item.appendChild(timeEl);
+          listContainer.appendChild(item);
+        });
+      });
+    }
+
+    async function openPersonalConversation(partnerUid, partnerName) {
+      if (!currentUid || !partnerUid) return;
+      if (partnerUid === currentUid) {
+        return alert("Aapne apna khud ka QR scan kiya hai! Ise kisi aur ko scan karwayein.");
+      }
 
       cleanupActiveChannel();
       chatMode = "personal";
+      activePartnerUid = sanitizeFirebaseKey(partnerUid);
+      activePartnerName = partnerName || "User";
+
+      // Sort both UIDs so both users always derive the identical pairId & AES-GCM key
+      const sortedPair = [currentUid, activePartnerUid].sort();
+      const pairId = `${sortedPair[0]}_${sortedPair[1]}`;
       cryptoKey = await deriveChannelCryptoKey(`personal-${pairId}`, `ipchat-p2p-${pairId}`);
+
+      // Save partner in local recent chat list immediately upon QR scan
+      db.ref(`/userChats/${currentUid}/${activePartnerUid}`).update({
+        name: activePartnerName,
+        updatedAt: firebase.database.ServerValue.TIMESTAMP
+      }).catch(() => {});
+
+      // Switch UI from List View to Active Chat Box
+      document.getElementById("personal-list-view").style.display = "none";
+      document.getElementById("personal-active-bar").style.display = "flex";
+      document.getElementById("active-partner-name").textContent = activePartnerName;
+      document.getElementById("active-partner-status").textContent = "Checking status...";
+      document.getElementById("chat-box").style.display = "flex";
+      document.getElementById("seen-bar").style.display = "block";
+      document.getElementById("chat-form").style.display = "flex";
+
+      chatBox.innerHTML = "";
+      appendSystem(`🔐 Direct E2EE Chat with ${activePartnerName}`);
+
+      // Live online/offline status of partner
+      partnerStatusRef = db.ref(`/status/${activePartnerUid}`);
+      partnerStatusRef.on("value", (snap) => {
+        const st = snap.val();
+        const statusEl = document.getElementById("active-partner-status");
+        if (st && st.state === "online") {
+          statusEl.textContent = "● Online";
+          statusEl.style.color = "#2ea043";
+        } else {
+          statusEl.textContent = "Offline";
+          statusEl.style.color = "#8b949e";
+        }
+      });
 
       const channelRef = db.ref(`/personalChats/${pairId}`);
       activeChannelRef = channelRef;
-
-      // Look up partner's display name if registered
-      let partnerLabel = targetCode;
-      const profSnap = await db.ref(`/profiles/${targetCode}`).once("value");
-      if (profSnap.exists() && profSnap.val().name) {
-        partnerLabel = `${profSnap.val().name} (${targetCode})`;
-      }
-      activeTargetLabel = partnerLabel;
-
-      chatBox.innerHTML = "";
-      appendSystem(`🔐 Personal E2EE Chat connected with ${partnerLabel}`);
-
       attachSharedChannelListeners(channelRef);
     }
 
     // ==========================================
-    // 14. GROUP CHAT CONNECTION
+    // 14. GROUP CHAT CONNECTION (ORIGINAL 4-DIGIT CODE)
     // ==========================================
     function generateNewGroup() {
       const code = Math.floor(1000 + Math.random() * 9000).toString();
@@ -1807,8 +2003,8 @@
       const rawRoom = document.getElementById("room-code-input").value.trim();
       const secretKey = document.getElementById("room-key-input").value.trim();
 
-      if (!rawRoom) return alert("Pehle Group Code daalein!");
-      if (!secretKey) return alert("Encryption ke liye Secret Key daalein (ya 'New' dabayein)!");
+      if (!rawRoom) return alert("Pehle 4-Digit Code daalein!");
+      if (!secretKey) return alert("Encryption ke liye Secret Key daalein (ya 'New Code' dabayein)!");
 
       const room = sanitizeFirebaseKey(rawRoom);
 
@@ -1965,7 +2161,7 @@
     }
 
     // ==========================================
-    // 15. LOGIN & AUTO-CONNECT FROM QR INVITE
+    // 15. LOGIN & DIRECT QR AUTO-CONNECT
     // ==========================================
     async function handleLogin() {
       if (!currentUid) return;
@@ -1977,27 +2173,21 @@
       if (audioCtx.state === 'suspended') audioCtx.resume();
       requestNotificationPermission();
 
-      // Publish Personal Profile & Personal Code to Firebase
-      await db.ref(`/profiles/${myPersonalCode}`).set({
-        uid: currentUid,
-        name: currentUser,
-        updatedAt: firebase.database.ServerValue.TIMESTAMP
-      }).catch(() => {});
-
       initUserPresence();
+      subscribeToPersonalChatList();
+
       document.getElementById("auth-screen").style.display = "none";
       document.getElementById("display-user").textContent = currentUser;
-      document.getElementById("my-personal-code-pill").textContent = `ID: ${myPersonalCode}`;
 
-      // Check if user arrived via a Personal or Group QR invite
+      // Check if user scanned a Personal or Group QR invite
       const savedInvite = localStorage.getItem("ipchat_pending_invite");
       if (savedInvite) {
         localStorage.removeItem("ipchat_pending_invite");
         try {
           const inv = JSON.parse(savedInvite);
-          if (inv.mode === "personal" && inv.target) {
+          if (inv.mode === "personal" && inv.targetUid) {
             switchChatMode("personal");
-            await connectPersonalChat(inv.target);
+            await openPersonalConversation(inv.targetUid, inv.targetName || "User");
             return;
           } else if (inv.mode === "group" && inv.room && inv.key) {
             switchChatMode("group");
@@ -2009,7 +2199,6 @@
         } catch (e) {}
       }
 
-      // Default to Personal Chat mode on fresh login
       switchChatMode("personal");
     }
 
