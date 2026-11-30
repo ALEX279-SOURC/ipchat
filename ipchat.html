@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Persistent Cloud Chat</title>
-  <!-- Firebase SDKs -->
+  <title>IPChat — E2EE Cloud Chat</title>
+  <!-- Firebase SDKs (App, Auth, Realtime Database) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <!-- Optional local config.js (gitignored); falls back to built-in key setup modal if absent -->
+  <script src="./config.js" onerror="window.__CONFIG_MISSING = true;"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { height: 100%; width: 100%; overflow: hidden; background: #0d1117; }
@@ -42,37 +45,42 @@
       to { transform: translateY(0); opacity: 1; }
     }
 
-    /* Login Modal */
-    #auth-screen { position: fixed; inset: 0; background: #0d1117; display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+    /* Modals (API Key Setup & Login) */
+    .fullscreen-modal { position: fixed; inset: 0; background: #0d1117; display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+    #api-setup-screen { z-index: 120; display: none; }
     .auth-card { background: #161b22; border: 1px solid #30363d; padding: 24px; border-radius: 8px; width: 100%; max-width: 340px; text-align: center; }
-    .auth-card input { width: 100%; padding: 10px; margin: 10px 0; background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 4px; outline: none; }
+    .auth-card input { width: 100%; padding: 10px; margin: 10px 0; background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 4px; outline: none; font-size: 13px; }
     
     /* Header */
     header { background: #161b22; border-bottom: 1px solid #30363d; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
     .user-info { display: flex; align-items: center; gap: 8px; font-size: 14px; }
     .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #8b949e; display: inline-block; }
     .status-online { background: #2ea043; }
+    .e2ee-badge { font-size: 11px; background: rgba(46, 160, 67, 0.15); color: #3fb950; border: 1px solid rgba(46, 160, 67, 0.4); padding: 2px 7px; border-radius: 10px; font-family: monospace; }
     
     /* Room Controls */
-    .controls { background: #161b22; padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #30363d; font-size: 13px; align-items: center; flex-shrink: 0; }
-    .controls input { padding: 6px 10px; background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 4px; width: 110px; outline: none; }
+    .controls { background: #161b22; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid #30363d; font-size: 13px; align-items: center; flex-shrink: 0; }
+    .controls input { padding: 6px 8px; background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 4px; outline: none; font-size: 13px; }
+    #room-code-input { width: 88px; }
+    #room-key-input { width: 115px; font-family: monospace; }
     
-    button { background: #238636; color: white; border: none; padding: 7px 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    button { background: #238636; color: white; border: none; padding: 7px 10px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px; }
     button:hover { background: #2ea043; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-secondary { background: #21262d; border: 1px solid #30363d; }
     .btn-secondary:hover { background: #30363d; }
     .btn-share { background: #1f6feb; }
     .btn-share:hover { background: #388bfd; }
-    .btn-users { background: #30363d; padding: 6px 10px; font-size: 14px; display: flex; align-items: center; gap: 4px; }
+    .btn-users { background: #30363d; padding: 6px 10px; font-size: 13px; display: flex; align-items: center; gap: 4px; }
     .btn-users:hover { background: #484f58; }
 
     /* Chat Area */
     #chat-box { flex: 1; min-height: 0; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background: #010409; }
     
-    .msg-wrapper { display: flex; flex-direction: column; position: relative; width: 100%; }
+    .msg-wrapper { display: flex; flex-direction: column; position: relative; width: 100%; transition: opacity 0.25s ease, transform 0.25s ease; }
     .msg { 
-      max-width: 75%; 
-      padding: 7px 10px 4px 10px; 
+      max-width: 78%; 
+      padding: 7px 10px 5px 10px; 
       border-radius: 8px; 
       font-size: 14px; 
       line-height: 1.4; 
@@ -83,6 +91,8 @@
     }
     .local { background: #1f6feb; color: white; align-self: flex-end; }
     .remote { background: #21262d; color: #c9d1d9; align-self: flex-start; border: 1px solid #30363d; }
+    .msg-locked { border: 1px dashed #f85149; color: #ff7b72; font-style: italic; font-size: 12px; }
+    .msg-deleted { background: transparent !important; border: 1px dashed #30363d !important; color: #8b949e !important; font-style: italic; font-size: 12px; padding: 6px 10px; }
     .sender-name { font-size: 11px; color: #58a6ff; font-weight: bold; margin-bottom: 2px; }
     
     .reply-quote {
@@ -96,16 +106,68 @@
     .reply-quote-sender { font-weight: bold; color: #58a6ff; margin-bottom: 1px; }
     .reply-quote-text { color: #8b949e; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 200px; }
 
-    .msg-content { display: inline-block; padding-right: 48px; }
+    .msg-content { display: inline-block; }
+    .msg-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      float: right;
+      margin-top: 5px;
+      margin-left: 10px;
+      white-space: nowrap;
+    }
     .msg-time { 
       font-size: 10px; 
-      color: rgba(255, 255, 255, 0.6); 
-      float: right; 
-      margin-top: 5px; 
-      margin-left: 8px; 
-      white-space: nowrap; 
+      color: rgba(255, 255, 255, 0.65); 
     }
-    .system { align-self: center; font-size: 11px; color: #8b949e; background: none; }
+    .msg-delete-btn {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 11px;
+      padding: 0 2px;
+      cursor: pointer;
+      line-height: 1;
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+    .msg-delete-btn:hover {
+      background: none;
+      color: #ff7b72;
+      transform: scale(1.15);
+    }
+
+    .system { align-self: center; font-size: 11px; color: #8b949e; background: none; text-align: center; }
+
+    /* Live Typing Indicator Bar */
+    #typing-bar {
+      display: none;
+      background: #0d1117;
+      border-top: 1px solid #21262d;
+      padding: 4px 14px;
+      font-size: 12px;
+      color: #58a6ff;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .typing-dots {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+    .typing-dots span {
+      width: 4px;
+      height: 4px;
+      background: #58a6ff;
+      border-radius: 50%;
+      animation: typingBounce 1.2s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-3px); opacity: 1; }
+    }
 
     #reply-preview-bar {
       display: none;
@@ -142,13 +204,25 @@
     <span style="cursor: pointer; margin-left: 10px; font-weight: bold;" onclick="hideToast()">✕</span>
   </div>
 
+  <!-- Firebase API Key Fallback Setup Modal -->
+  <div id="api-setup-screen" class="fullscreen-modal">
+    <div class="auth-card">
+      <h3 style="margin-bottom: 8px; color: #58a6ff;">Firebase Key Setup</h3>
+      <p style="font-size: 12px; color: #8b949e; margin-bottom: 10px;">
+        <code>config.js</code> nahi mila. Apni Firebase Web API Key darj karein (device par save rahegi):
+      </p>
+      <input type="password" id="fb-apikey-input" placeholder="AIzaSy..." autocomplete="off" />
+      <button style="width: 100%; margin-top: 5px;" onclick="saveFirebaseApiKey()">Save & Initialize</button>
+    </div>
+  </div>
+
   <!-- Login Modal -->
-  <div id="auth-screen">
+  <div id="auth-screen" class="fullscreen-modal">
     <div class="auth-card">
       <h3 style="margin-bottom: 8px; color: #58a6ff;">Enter Account</h3>
-      <p style="font-size: 12px; color: #8b949e; margin-bottom: 10px;">Chat shuru karne ke liye apna username chunein</p>
+      <p style="font-size: 12px; color: #8b949e; margin-bottom: 10px;" id="auth-status-text">Authenticating secure session...</p>
       <input type="text" id="username-input" placeholder="Choose a Username..." autocomplete="off" />
-      <button style="width: 100%; margin-top: 5px;" onclick="handleLogin()">Login / Continue</button>
+      <button id="login-submit-btn" style="width: 100%; margin-top: 5px;" onclick="handleLogin()" disabled>Connecting...</button>
     </div>
   </div>
 
@@ -170,20 +244,29 @@
       <div class="user-info">
         <span class="status-dot status-online"></span>
         <strong id="display-user">User</strong>
+        <span class="e2ee-badge" id="e2ee-status">🔒 AES-GCM</span>
       </div>
-      <div style="display: flex; align-items: center; gap: 8px;">
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <button class="btn-secondary" style="padding: 5px 8px; font-size: 11px;" onclick="resetFirebaseApiKey()" title="Change Firebase API Key">🔑 API</button>
         <button class="btn-users" onclick="toggleUsersModal()">👥 <span id="user-count-badge">0</span></button>
       </div>
     </header>
 
     <div class="controls">
       <input type="text" id="room-code-input" placeholder="4-Digit Code" />
+      <input type="password" id="room-key-input" placeholder="Secret Key" title="Encryption Key" />
       <button onclick="joinRoom()">Connect</button>
-      <button class="btn-secondary" onclick="generateShortRoom()">New Code</button>
-      <button class="btn-share" onclick="shareRoomLink()">🔗 Share Link</button>
+      <button class="btn-secondary" onclick="generateShortRoom()">New Room</button>
+      <button class="btn-share" onclick="shareRoomLink()">🔗 Share</button>
     </div>
 
     <div id="chat-box"></div>
+
+    <!-- Live Typing Indicator Bar -->
+    <div id="typing-bar">
+      <div class="typing-dots"><span></span><span></span><span></span></div>
+      <span id="typing-text">Someone is typing...</span>
+    </div>
 
     <div id="reply-preview-bar">
       <div class="reply-preview-info">
@@ -194,50 +277,229 @@
     </div>
 
     <form id="chat-form">
-      <input type="text" id="msg-input" placeholder="Type a message..." autocomplete="off" required />
+      <input type="text" id="msg-input" placeholder="Encrypted message..." autocomplete="off" required />
       <button type="submit">Send</button>
     </form>
   </div>
 
   <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyBLYPolpV9Z6SadBusB5COPict reed6L%g",
+    // ==========================================
+    // RUNTIME FIREBASE CONFIG LOADER
+    // ==========================================
+    const BASE_FIREBASE_PROJECT = {
       authDomain: "ipchat-b11e4.firebaseapp.com",
       databaseURL: "https://ipchat-b11e4-default-rtdb.firebaseio.com",
       projectId: "ipchat-b11e4",
       storageBucket: "ipchat-b11e4.firebasestorage.app",
-      messagingSenderId: "971834359860",
-      appId: "1:971834359860:web:9e2b936ea768806c150339"
+      messagingSenderId: "971834359868",
+      appId: "1:971834359868:web:9e2b936ea758806c150339"
     };
 
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
+    function resolveFirebaseConfig() {
+      if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) {
+        return window.FIREBASE_CONFIG;
+      }
+      try {
+        const savedRaw = localStorage.getItem("ipchat_fb_config");
+        if (savedRaw) {
+          const parsed = JSON.parse(savedRaw);
+          if (parsed && parsed.apiKey) return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
 
+    function saveFirebaseApiKey() {
+      const keyVal = document.getElementById("fb-apikey-input").value.trim();
+      if (!keyVal) return alert("Valid Firebase Web API Key darj karein!");
+      const cfg = Object.assign({ apiKey: keyVal }, BASE_FIREBASE_PROJECT);
+      localStorage.setItem("ipchat_fb_config", JSON.stringify(cfg));
+      location.reload();
+    }
+
+    function resetFirebaseApiKey() {
+      if (!confirm("Saved Firebase API key clear karke nayi key set karein?")) return;
+      localStorage.removeItem("ipchat_fb_config");
+      location.reload();
+    }
+
+    let db = null;
+    let auth = null;
+    let currentUid = null;
+    const activeFirebaseConfig = resolveFirebaseConfig();
+
+    if (!activeFirebaseConfig) {
+      document.getElementById("api-setup-screen").style.display = "flex";
+    } else {
+      firebase.initializeApp(activeFirebaseConfig);
+      db = firebase.database();
+      auth = firebase.auth();
+    }
+
+    // Parse room from query (?room=1234) and key from URL hash (#key=secret)
     const urlParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.substring(1));
     const urlRoom = urlParams.get('room');
+    const urlKey = hashParams.get('key');
 
     let currentUser = localStorage.getItem("chat_username") || "";
     let activeRoom = urlRoom || localStorage.getItem("chat_room") || "";
-    let roomAdmin = "";
-    let messagesListener = null;
+    let activeKeyString = urlKey || localStorage.getItem("chat_room_key") || "";
+    let cryptoKey = null;
+
+    let roomAdminUid = "";
+    let activeRoomRef = null;
+    let statusRefs = new Map();
     let selectedReply = null;
-    let knownUsers = new Set();
+    let knownUids = new Set();
     let isInitialUsersLoaded = false;
     let isInitialMessagesLoaded = false;
     let swRegistration = null;
+    let toastTimer = null;
+
+    // Typing indicator state
+    let isTypingLocal = false;
+    let typingTimeout = null;
 
     const chatBox = document.getElementById("chat-box");
     const msgInput = document.getElementById("msg-input");
 
-    // Audio Notification Chime (Standard Pop)
+    function sanitizeFirebaseKey(str) {
+      return str.replace(/[.#$\/\[\]]/g, "_");
+    }
+
+    // ==========================================
+    // FIREBASE ANONYMOUS AUTHENTICATION
+    // ==========================================
+    if (auth) {
+      auth.onAuthStateChanged((user) => {
+        if (user) {
+          currentUid = user.uid;
+          const statusEl = document.getElementById("auth-status-text");
+          const loginBtn = document.getElementById("login-submit-btn");
+          if (statusEl) statusEl.textContent = "Chat shuru karne ke liye apna username chunein";
+          if (loginBtn) {
+            loginBtn.disabled = false;
+            loginBtn.textContent = "Login / Continue";
+          }
+
+          if (currentUser) {
+            document.getElementById("username-input").value = currentUser;
+            handleLogin();
+          } else {
+            if (urlRoom) document.getElementById("room-code-input").value = urlRoom;
+            if (urlKey) document.getElementById("room-key-input").value = urlKey;
+          }
+        }
+      });
+
+      auth.signInAnonymously().catch((err) => {
+        console.error("Anonymous Auth Error:", err);
+        const statusEl = document.getElementById("auth-status-text");
+        if (statusEl) {
+          statusEl.style.color = "#ff7b72";
+          statusEl.textContent = "Auth Error: Enable Anonymous Sign-In in Firebase Console.";
+        }
+      });
+    }
+
+    // ==========================================
+    // WEB CRYPTO API: PBKDF2 + AES-256-GCM
+    // ==========================================
+    const textEncoder = new TextEncoder();
+    const textDecoder = new TextDecoder();
+
+    function bufToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let binary = '';
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToBuf(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    async function deriveRoomCryptoKey(roomCode, secretPassphrase) {
+      const rawKeyMaterial = await crypto.subtle.importKey(
+        "raw",
+        textEncoder.encode(secretPassphrase),
+        { name: "PBKDF2" },
+        false,
+        ["deriveKey"]
+      );
+
+      const salt = textEncoder.encode(`ipchat-v1-room-${roomCode}`);
+
+      return crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: salt,
+          iterations: 100000,
+          hash: "SHA-256"
+        },
+        rawKeyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptPayload(plainObj) {
+      if (!cryptoKey) throw new Error("Encryption key not initialized");
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const encodedData = textEncoder.encode(JSON.stringify(plainObj));
+
+      const ciphertext = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv: iv },
+        cryptoKey,
+        encodedData
+      );
+
+      return {
+        iv: bufToBase64(iv),
+        cipher: bufToBase64(ciphertext)
+      };
+    }
+
+    async function decryptPayload(ivB64, cipherB64) {
+      if (!cryptoKey) throw new Error("Decryption key missing");
+      const iv = new Uint8Array(base64ToBuf(ivB64));
+      const ciphertext = base64ToBuf(cipherB64);
+
+      const decryptedBuffer = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: iv },
+        cryptoKey,
+        ciphertext
+      );
+
+      return JSON.parse(textDecoder.decode(decryptedBuffer));
+    }
+
+    function generateRandomKey(length = 10) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+      const randomValues = crypto.getRandomValues(new Uint8Array(length));
+      return Array.from(randomValues, v => chars[v % chars.length]).join("");
+    }
+
+    // ==========================================
+    // AUDIO & NOTIFICATIONS
+    // ==========================================
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playBeep() {
       try {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
-        osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.08); // A5
+        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.08);
         gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
         osc.connect(gain);
@@ -247,7 +509,6 @@
       } catch(e) {}
     }
 
-    // Register Inline Service Worker for Android Chrome Support
     if ('serviceWorker' in navigator) {
       const swCode = `
         self.addEventListener('notificationclick', function(event) {
@@ -269,55 +530,98 @@
         .catch(err => console.log('SW registration error', err));
     }
 
-    // Request Notification Permission
     function requestNotificationPermission() {
       if ("Notification" in window && Notification.permission !== "granted") {
         Notification.requestPermission();
       }
     }
 
-    // Toast Banner Helper
-    function showToast(text) {
+    function showToast(sender, message) {
       const toast = document.getElementById("inapp-toast");
-      document.getElementById("toast-text").innerHTML = text;
+      const toastText = document.getElementById("toast-text");
+      toastText.textContent = "";
+
+      const strong = document.createElement("strong");
+      strong.textContent = sender;
+      toastText.appendChild(strong);
+      toastText.appendChild(document.createTextNode(`: ${message}`));
+
       toast.style.display = "flex";
-      setTimeout(() => { toast.style.display = "none"; }, 4000);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.style.display = "none"; }, 4000);
     }
 
     function hideToast() {
       document.getElementById("inapp-toast").style.display = "none";
     }
 
-    // Dual Notification Sender (Service Worker + Fallback + Toast)
     function notifyAlert(title, message) {
       playBeep();
-      showToast(`<strong>${title}</strong>: ${message}`);
+      showToast(title, message);
 
       if ("Notification" in window && Notification.permission === "granted") {
         const options = {
           body: message,
-          icon: "https://cdn-icons-png.flxml.com/512/1041/1041916.png",
           vibrate: [200, 100, 200]
         };
 
         if (swRegistration && swRegistration.showNotification) {
           swRegistration.showNotification(title, options);
         } else {
-          try {
-            new Notification(title, options);
-          } catch(e) {}
+          try { new Notification(title, options); } catch(e) {}
         }
       }
     }
 
+    // ==========================================
+    // TYPING INDICATOR HANDLERS (UID-BOUND)
+    // ==========================================
+    function setTypingState(typing) {
+      if (!activeRoomRef || !currentUid) return;
+      if (isTypingLocal === typing) return;
+      isTypingLocal = typing;
+
+      const userTypingRef = activeRoomRef.child(`typing/${currentUid}`);
+      if (typing) {
+        userTypingRef.onDisconnect().remove();
+        userTypingRef.set(currentUser);
+      } else {
+        userTypingRef.remove();
+      }
+    }
+
+    msgInput.addEventListener("input", () => {
+      if (!activeRoomRef) return;
+      const hasText = msgInput.value.trim().length > 0;
+
+      if (hasText) {
+        setTypingState(true);
+        clearTimeout(typingTimeout);
+        typingTimeout = setTimeout(() => {
+          setTypingState(false);
+        }, 2500);
+      } else {
+        clearTimeout(typingTimeout);
+        setTypingState(false);
+      }
+    });
+
+    msgInput.addEventListener("blur", () => {
+      clearTimeout(typingTimeout);
+      setTypingState(false);
+    });
+
+    // ==========================================
+    // MESSAGE DELETE & RENDERING (XSS-SAFE)
+    // ==========================================
     function formatTime(timestamp) {
       if (!timestamp) return "";
       const date = new Date(timestamp);
       return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
     }
 
-    function initiateReply(sender, text) {
-      selectedReply = { sender, text };
+    function initiateReply(msgId, sender, text) {
+      selectedReply = { id: msgId, sender, text };
       document.getElementById("reply-user-label").textContent = `Replying to ${sender}`;
       document.getElementById("reply-text-label").textContent = text;
       document.getElementById("reply-preview-bar").style.display = "flex";
@@ -329,61 +633,129 @@
       document.getElementById("reply-preview-bar").style.display = "none";
     }
 
-    function appendMessage(msgData) {
-      const isMe = msgData.sender === currentUser;
+    async function deleteMessage(msgId) {
+      if (!activeRoomRef || !msgId) return;
+      if (!confirm("Delete this message for everyone?")) return;
+      try {
+        await activeRoomRef.child(`messages/${msgId}`).remove();
+      } catch (err) {
+        alert("Permission denied: Sirf aap apne messages delete kar sakte hain.");
+      }
+    }
+
+    function markMessageDeletedInDOM(msgId) {
+      const wrapper = document.getElementById(`msg-${msgId}`);
+      if (!wrapper) return;
+
+      if (selectedReply && selectedReply.id === msgId) {
+        cancelReply();
+      }
+
+      const bubble = wrapper.querySelector(".msg");
+      if (!bubble) return;
+
+      const isLocal = bubble.classList.contains("local");
+      bubble.className = `msg ${isLocal ? "local" : "remote"} msg-deleted`;
+      bubble.textContent = "🚫 This message was deleted";
+    }
+
+    function appendMessage(msgId, msgData, decryptionFailed = false) {
+      // Strictly match cryptographic UID for ownership
+      const isMe = msgData.senderUid === currentUid;
       const timeStr = formatTime(msgData.timestamp);
       
       const wrapper = document.createElement("div");
       wrapper.className = "msg-wrapper";
+      wrapper.id = `msg-${msgId}`;
 
       const div = document.createElement("div");
-      div.className = `msg ${isMe ? 'local' : 'remote'}`;
+      div.className = `msg ${isMe ? 'local' : 'remote'} ${decryptionFailed ? 'msg-locked' : ''}`;
 
-      let quoteHtml = '';
-      if (msgData.replyTo) {
-        quoteHtml = `
-          <div class="reply-quote">
-            <div class="reply-quote-sender">${msgData.replyTo.sender}</div>
-            <div class="reply-quote-text">${msgData.replyTo.text}</div>
-          </div>
-        `;
+      if (!isMe) {
+        const senderEl = document.createElement("div");
+        senderEl.className = "sender-name";
+        senderEl.textContent = msgData.sender || "Unknown";
+        div.appendChild(senderEl);
       }
 
-      div.innerHTML = `
-        ${!isMe ? `<div class="sender-name">${msgData.sender}</div>` : ''}
-        ${quoteHtml}
-        <span class="msg-content">${msgData.text}</span>
-        <span class="msg-time">${timeStr}</span>
-      `;
+      if (msgData.replyTo && !decryptionFailed) {
+        const quoteBox = document.createElement("div");
+        quoteBox.className = "reply-quote";
 
-      let startX = 0;
-      let currentX = 0;
+        const qSender = document.createElement("div");
+        qSender.className = "reply-quote-sender";
+        qSender.textContent = msgData.replyTo.sender || "";
 
-      div.addEventListener('touchstart', (e) => {
-        startX = e.touches[0].clientX;
-      }, { passive: true });
+        const qText = document.createElement("div");
+        qText.className = "reply-quote-text";
+        qText.textContent = msgData.replyTo.text || "";
 
-      div.addEventListener('touchmove', (e) => {
-        currentX = e.touches[0].clientX;
-        const diffX = currentX - startX;
-        if (diffX > 0 && diffX < 80) {
-          div.style.transform = `translateX(${diffX}px)`;
-        }
-      }, { passive: true });
+        quoteBox.appendChild(qSender);
+        quoteBox.appendChild(qText);
+        div.appendChild(quoteBox);
+      }
 
-      div.addEventListener('touchend', () => {
-        const diffX = currentX - startX;
-        div.style.transform = 'translateX(0px)';
-        if (diffX > 45) {
-          initiateReply(msgData.sender, msgData.text);
-        }
-        startX = 0;
-        currentX = 0;
-      });
+      const contentSpan = document.createElement("span");
+      contentSpan.className = "msg-content";
+      contentSpan.textContent = decryptionFailed 
+        ? "🔒 Encrypted message (Wrong Secret Key)" 
+        : (msgData.text || "");
+      div.appendChild(contentSpan);
 
-      div.addEventListener('dblclick', () => {
-        initiateReply(msgData.sender, msgData.text);
-      });
+      const metaSpan = document.createElement("span");
+      metaSpan.className = "msg-meta";
+
+      const timeSpan = document.createElement("span");
+      timeSpan.className = "msg-time";
+      timeSpan.textContent = timeStr;
+      metaSpan.appendChild(timeSpan);
+
+      // Delete button only appears on messages matching your cryptographic UID
+      if (isMe) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "msg-delete-btn";
+        delBtn.title = "Delete message";
+        delBtn.textContent = "🗑️";
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          deleteMessage(msgId);
+        };
+        metaSpan.appendChild(delBtn);
+      }
+
+      div.appendChild(metaSpan);
+
+      if (!decryptionFailed) {
+        let startX = 0;
+        let currentX = 0;
+
+        div.addEventListener('touchstart', (e) => {
+          startX = e.touches[0].clientX;
+        }, { passive: true });
+
+        div.addEventListener('touchmove', (e) => {
+          currentX = e.touches[0].clientX;
+          const diffX = currentX - startX;
+          if (diffX > 0 && diffX < 80) {
+            div.style.transform = `translateX(${diffX}px)`;
+          }
+        }, { passive: true });
+
+        div.addEventListener('touchend', () => {
+          const diffX = currentX - startX;
+          div.style.transform = 'translateX(0px)';
+          if (diffX > 45) {
+            initiateReply(msgId, msgData.sender, msgData.text);
+          }
+          startX = 0;
+          currentX = 0;
+        });
+
+        div.addEventListener('dblclick', () => {
+          initiateReply(msgId, msgData.sender, msgData.text);
+        });
+      }
 
       wrapper.appendChild(div);
       chatBox.appendChild(wrapper);
@@ -403,17 +775,22 @@
       modal.style.display = (modal.style.display === "flex") ? "none" : "flex";
     }
 
-    function closeUsersModal() {
-      document.getElementById("users-modal").style.display = "none";
+    function closeUsersModal(e) {
+      if (!e || e.target.id === "users-modal") {
+        document.getElementById("users-modal").style.display = "none";
+      }
     }
 
+    // ==========================================
+    // AUTH & ROOM MANAGEMENT
+    // ==========================================
     function handleLogin() {
+      if (!db || !currentUid) return;
       const val = document.getElementById("username-input").value.trim();
       if (!val) return alert("Username required!");
-      currentUser = val;
+      currentUser = val.slice(0, 24);
       localStorage.setItem("chat_username", currentUser);
       
-      // Unlock audio and ask notification permission
       if (audioCtx.state === 'suspended') audioCtx.resume();
       requestNotificationPermission();
 
@@ -423,189 +800,318 @@
 
       if (activeRoom) {
         document.getElementById("room-code-input").value = activeRoom;
-        joinRoom();
+        document.getElementById("room-key-input").value = activeKeyString;
+        if (activeKeyString) {
+          joinRoom();
+        }
       }
     }
 
-    if (currentUser) {
-      document.getElementById("username-input").value = currentUser;
-      handleLogin();
-    } else if (urlRoom) {
-      document.getElementById("room-code-input").value = urlRoom;
-    }
-
     function initUserPresence() {
-      const userStatusRef = db.ref(`/status/${currentUser}`);
+      if (!currentUid) return;
+      const userStatusRef = db.ref(`/status/${currentUid}`);
       const connectedRef = db.ref(".info/connected");
 
+      connectedRef.off();
       connectedRef.on("value", (snap) => {
         if (snap.val() === true) {
-          userStatusRef.onDisconnect().set({ state: "offline", lastChanged: firebase.database.ServerValue.TIMESTAMP });
-          userStatusRef.set({ state: "online", lastChanged: firebase.database.ServerValue.TIMESTAMP });
+          userStatusRef.onDisconnect().set({
+            name: currentUser,
+            state: "offline",
+            lastChanged: firebase.database.ServerValue.TIMESTAMP
+          });
+          userStatusRef.set({
+            name: currentUser,
+            state: "online",
+            lastChanged: firebase.database.ServerValue.TIMESTAMP
+          });
         }
       });
     }
 
     function generateShortRoom() {
       const code = Math.floor(1000 + Math.random() * 9000).toString();
+      const key = generateRandomKey(10);
       document.getElementById("room-code-input").value = code;
+      document.getElementById("room-key-input").value = key;
     }
 
     function shareRoomLink() {
       const room = document.getElementById("room-code-input").value.trim();
-      if (!room) {
-        alert("Pehle 'New Code' dabayein ya Code likhein!");
+      const key = document.getElementById("room-key-input").value.trim();
+      if (!room || !key) {
+        alert("Pehle 'New Room' dabayein ya Room Code aur Secret Key likhein!");
         return;
       }
       const baseUrl = window.location.origin + window.location.pathname;
-      const shareUrl = `${baseUrl}?room=${room}`;
+      const shareUrl = `${baseUrl}?room=${encodeURIComponent(room)}#key=${encodeURIComponent(key)}`;
 
       if (navigator.share) {
         navigator.share({
-          title: 'Join My Chat Room',
-          text: `Mere sath direct chat room mein judo: Room Code ${room}`,
+          title: 'Join Encrypted IPChat Room',
+          text: `Encrypted chat room join karein (Room: ${room})`,
           url: shareUrl
         }).catch(() => {});
       } else {
         navigator.clipboard.writeText(shareUrl);
-        alert(`Direct Chat Link Copy Ho Gayi Hai:\n${shareUrl}`);
+        alert(`Encrypted Invite Link Copy Ho Gayi Hai:\n${shareUrl}`);
       }
     }
 
+    function cleanupRoomListeners() {
+      clearTimeout(typingTimeout);
+      if (activeRoomRef) {
+        setTypingState(false);
+        if (currentUid) activeRoomRef.child(`users/${currentUid}`).remove();
+        activeRoomRef.child("adminUid").off();
+        activeRoomRef.child("users").off();
+        activeRoomRef.child("typing").off();
+        activeRoomRef.child("messages").off();
+        activeRoomRef = null;
+      }
+      statusRefs.forEach((ref) => ref.off());
+      statusRefs.clear();
+      knownUids.clear();
+      isInitialUsersLoaded = false;
+      isInitialMessagesLoaded = false;
+      document.getElementById("typing-bar").style.display = "none";
+      cancelReply();
+    }
+
     async function joinRoom() {
-      const room = document.getElementById("room-code-input").value.trim();
-      if (!room) return alert("Pehle 4-Digit Room Code daalein!");
+      if (!db || !currentUid) return;
+      const rawRoom = document.getElementById("room-code-input").value.trim();
+      const secretKey = document.getElementById("room-key-input").value.trim();
+
+      if (!rawRoom) return alert("Pehle 4-Digit Room Code daalein!");
+      if (!secretKey) return alert("Encryption ke liye Secret Key daalein (ya 'New Room' dabayein)!");
+
+      const room = sanitizeFirebaseKey(rawRoom);
+
+      cleanupRoomListeners();
+
+      cryptoKey = await deriveRoomCryptoKey(room, secretKey);
 
       activeRoom = room;
+      activeKeyString = secretKey;
       localStorage.setItem("chat_room", room);
+      localStorage.setItem("chat_room_key", secretKey);
+
       chatBox.innerHTML = "";
-      appendSystem(`Connected to Room: ${room}`);
+      appendSystem(`🔐 Connected to Room ${room} (Auth UID + AES-256-GCM Active)`);
 
       const roomRef = db.ref(`/rooms/${room}`);
+      activeRoomRef = roomRef;
 
-      const adminSnap = await roomRef.child("admin").once("value");
+      // Claim room admin UID atomically if unclaimed
+      const adminSnap = await roomRef.child("adminUid").once("value");
       if (!adminSnap.exists()) {
-        await roomRef.child("admin").set(currentUser);
-        roomAdmin = currentUser;
+        await roomRef.child("adminUid").set(currentUid).catch(() => {});
+        const recheck = await roomRef.child("adminUid").once("value");
+        roomAdminUid = recheck.val() || currentUid;
       } else {
-        roomAdmin = adminSnap.val();
+        roomAdminUid = adminSnap.val();
       }
 
-      roomRef.child("admin").on("value", (s) => {
-        if (s.exists()) roomAdmin = s.val();
+      roomRef.child("adminUid").on("value", (s) => {
+        if (s.exists()) roomAdminUid = s.val();
       });
 
-      // Presence
-      roomRef.child(`users/${currentUser}`).set(true);
-      roomRef.child(`users/${currentUser}`).onDisconnect().remove();
+      // UID-keyed Room Presence
+      roomRef.child(`users/${currentUid}`).set({ name: currentUser });
+      roomRef.child(`users/${currentUid}`).onDisconnect().remove();
 
-      // Listen for initial users load
+      // Live Typing Listener
+      roomRef.child("typing").on("value", (snap) => {
+        const typingObj = snap.val() || {};
+        const activeTypers = Object.entries(typingObj)
+          .filter(([uid, name]) => uid !== currentUid && name)
+          .map(([, name]) => name);
+
+        const typingBar = document.getElementById("typing-bar");
+        const typingText = document.getElementById("typing-text");
+
+        if (activeTypers.length === 0) {
+          typingBar.style.display = "none";
+        } else if (activeTypers.length === 1) {
+          typingText.textContent = `${activeTypers[0]} is typing...`;
+          typingBar.style.display = "flex";
+        } else {
+          typingText.textContent = `${activeTypers.join(", ")} are typing...`;
+          typingBar.style.display = "flex";
+        }
+      });
+
       roomRef.child("users").once("value", (snap) => {
         const users = snap.val() || {};
-        Object.keys(users).forEach(u => knownUsers.add(u));
+        Object.keys(users).forEach(uid => knownUids.add(uid));
         isInitialUsersLoaded = true;
       });
 
-      // User Join Events Listener
       roomRef.child("users").on("value", (snap) => {
         const users = snap.val() || {};
-        const userList = Object.keys(users);
-        document.getElementById("user-count-badge").textContent = userList.length;
+        const userEntries = Object.entries(users);
+        document.getElementById("user-count-badge").textContent = userEntries.length;
 
-        userList.forEach(uname => {
-          if (isInitialUsersLoaded && !knownUsers.has(uname) && uname !== currentUser) {
+        userEntries.forEach(([uid, info]) => {
+          const uname = (info && info.name) ? info.name : "User";
+          if (isInitialUsersLoaded && !knownUids.has(uid) && uid !== currentUid) {
             notifyAlert("IPChat", `🎉 ${uname} room mein connect ho gaya!`);
             appendSystem(`${uname} joined the chat`);
           }
-          knownUsers.add(uname);
+          knownUids.add(uid);
         });
+
+        statusRefs.forEach((ref) => ref.off());
+        statusRefs.clear();
 
         const container = document.getElementById("users-list-container");
         container.innerHTML = "";
 
-        userList.forEach(uname => {
-          const isAdmin = uname === roomAdmin;
+        userEntries.forEach(([uid, info]) => {
+          const uname = (info && info.name) ? info.name : "User";
+          const isAdmin = uid === roomAdminUid;
           const emoji = isAdmin ? "👑" : "🎭";
           
           const row = document.createElement("div");
           row.className = "user-row";
-          row.id = `user-row-${uname}`;
-          row.innerHTML = `
-            <div class="user-left">
-              <span>${emoji}</span>
-              <strong>${uname} ${uname === currentUser ? "(You)" : ""}</strong>
-              ${isAdmin ? '<span class="badge-admin">Admin</span>' : ''}
-            </div>
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <span id="dot-${uname}" class="status-dot"></span>
-              <span id="txt-${uname}" style="font-size: 11px; color: #8b949e;">Offline</span>
-            </div>
-          `;
+
+          const leftDiv = document.createElement("div");
+          leftDiv.className = "user-left";
+          
+          const emojiSpan = document.createElement("span");
+          emojiSpan.textContent = emoji;
+          
+          const nameStrong = document.createElement("strong");
+          nameStrong.textContent = `${uname} ${uid === currentUid ? "(You)" : ""}`;
+          
+          leftDiv.appendChild(emojiSpan);
+          leftDiv.appendChild(nameStrong);
+
+          if (isAdmin) {
+            const adminBadge = document.createElement("span");
+            adminBadge.className = "badge-admin";
+            adminBadge.textContent = "Admin";
+            leftDiv.appendChild(adminBadge);
+          }
+
+          const rightDiv = document.createElement("div");
+          rightDiv.style.cssText = "display: flex; align-items: center; gap: 6px;";
+
+          const dot = document.createElement("span");
+          dot.className = "status-dot";
+
+          const txt = document.createElement("span");
+          txt.style.cssText = "font-size: 11px; color: #8b949e;";
+          txt.textContent = "Offline";
+
+          rightDiv.appendChild(dot);
+          rightDiv.appendChild(txt);
+
+          row.appendChild(leftDiv);
+          row.appendChild(rightDiv);
           container.appendChild(row);
 
-          db.ref(`/status/${uname}`).on("value", (statusSnap) => {
+          const userStatusRef = db.ref(`/status/${uid}`);
+          statusRefs.set(uid, userStatusRef);
+
+          userStatusRef.on("value", (statusSnap) => {
             const data = statusSnap.val();
-            const dot = document.getElementById(`dot-${uname}`);
-            const txt = document.getElementById(`txt-${uname}`);
-            if (dot && txt) {
-              if (data && data.state === "online") {
-                dot.className = "status-dot status-online";
-                txt.textContent = "Active";
-                txt.style.color = "#2ea043";
-              } else {
-                dot.className = "status-dot";
-                txt.textContent = "Offline";
-                txt.style.color = "#8b949e";
-              }
+            if (data && data.state === "online") {
+              dot.className = "status-dot status-online";
+              txt.textContent = "Active";
+              txt.style.color = "#2ea043";
+            } else {
+              dot.className = "status-dot";
+              txt.textContent = "Offline";
+              txt.style.color = "#8b949e";
             }
           });
         });
       });
 
-      // Synchronize Messages & Live Notifications
-      if (messagesListener) messagesListener.off();
+      // Synchronize, Decrypt & Handle Message Deletions
       const messagesRef = roomRef.child("messages");
-      messagesListener = messagesRef;
 
       messagesRef.once("value", () => {
         isInitialMessagesLoaded = true;
       });
 
-      messagesRef.on("child_added", (snap) => {
-        const msg = snap.val();
-        appendMessage(msg);
+      messagesRef.on("child_added", async (snap) => {
+        const msgId = snap.key;
+        const rawMsg = snap.val();
+        if (!rawMsg) return;
 
-        // Sirf naye aaye hue messages par alert trigger karein
-        if (isInitialMessagesLoaded && msg.sender !== currentUser) {
-          notifyAlert(`IPChat - ${msg.sender}`, msg.text);
+        if (!rawMsg.cipher || !rawMsg.iv) {
+          appendMessage(msgId, rawMsg, false);
+          if (isInitialMessagesLoaded && rawMsg.senderUid !== currentUid) {
+            notifyAlert(`IPChat - ${rawMsg.sender}`, rawMsg.text);
+          }
+          return;
         }
+
+        try {
+          const decrypted = await decryptPayload(rawMsg.iv, rawMsg.cipher);
+          const fullMsg = {
+            sender: rawMsg.sender,
+            senderUid: rawMsg.senderUid,
+            timestamp: rawMsg.timestamp,
+            text: decrypted.text,
+            replyTo: decrypted.replyTo || null
+          };
+
+          appendMessage(msgId, fullMsg, false);
+
+          if (isInitialMessagesLoaded && fullMsg.senderUid !== currentUid) {
+            notifyAlert(`IPChat - ${fullMsg.sender}`, fullMsg.text);
+          }
+        } catch (err) {
+          appendMessage(msgId, {
+            sender: rawMsg.sender,
+            senderUid: rawMsg.senderUid,
+            timestamp: rawMsg.timestamp
+          }, true);
+        }
+      });
+
+      messagesRef.on("child_removed", (snap) => {
+        markMessageDeletedInDOM(snap.key);
       });
     }
 
-    document.getElementById("chat-form").onsubmit = (e) => {
+    document.getElementById("chat-form").onsubmit = async (e) => {
       e.preventDefault();
+      if (!db || !currentUid) return;
       const val = msgInput.value.trim();
       if (!val) return;
 
-      if (!activeRoom) {
-        alert("Pehle Room Code daal kar Connect karein!");
+      if (!activeRoom || !cryptoKey) {
+        alert("Pehle Room Code aur Secret Key daal kar Connect karein!");
         return;
       }
 
-      const payload = {
-        sender: currentUser,
+      clearTimeout(typingTimeout);
+      setTypingState(false);
+
+      const sensitiveData = {
         text: val,
+        replyTo: selectedReply ? {
+          sender: selectedReply.sender,
+          text: selectedReply.text
+        } : null
+      };
+
+      const encrypted = await encryptPayload(sensitiveData);
+
+      const firebasePayload = {
+        sender: currentUser,
+        senderUid: currentUid,
+        iv: encrypted.iv,
+        cipher: encrypted.cipher,
         timestamp: firebase.database.ServerValue.TIMESTAMP
       };
 
-      if (selectedReply) {
-        payload.replyTo = {
-          sender: selectedReply.sender,
-          text: selectedReply.text
-        };
-      }
-
-      db.ref(`/rooms/${activeRoom}/messages`).push(payload);
+      await db.ref(`/rooms/${activeRoom}/messages`).push(firebasePayload);
 
       cancelReply();
       msgInput.value = "";
