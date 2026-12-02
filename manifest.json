@@ -2,7 +2,7 @@
   "name": "IPChat",
   "short_name": "IPChat",
   "description": "End-to-End Encrypted Personal and Group Messenger",
-  "start_url": "./index.html",
+  "start_url": "./ipchat.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#05080f",
