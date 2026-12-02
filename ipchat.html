@@ -55,7 +55,7 @@
       to { transform: translateY(0); opacity: 1; }
     }
 
-    /* Overlays (QR Invite Landing & Initial Account Setup) */
+    /* Initial Account Setup Overlay */
     .overlay-screen {
       position: fixed;
       inset: 0;
@@ -66,7 +66,6 @@
       z-index: 200;
       padding: 20px;
     }
-    #qr-landing-screen { z-index: 220; display: none; }
     .auth-card {
       background: #0d1320;
       border: 1px solid #1f3354;
@@ -89,17 +88,6 @@
       font-size: 14px;
     }
     .auth-card input:focus { border-color: #00f0ff; }
-    .landing-badge {
-      display: inline-block;
-      background: rgba(0, 240, 255, 0.12);
-      color: #00f0ff;
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 11px;
-      margin-bottom: 10px;
-    }
-    .landing-btn-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 
     button {
       background: #238636;
@@ -154,9 +142,9 @@
     }
     .brand-title span { color: #00f0ff; }
     .brand-subtag {
-      font-size: 9px;
+      font-size: 10px;
       font-family: monospace;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.4px;
       color: #58a6ff;
       margin-top: 3px;
     }
@@ -882,32 +870,6 @@
     <span style="cursor: pointer; margin-left: 10px; font-weight: bold;" onclick="hideToast()">✕</span>
   </div>
 
-  <!-- QR Scan Landing Screen (Install App vs Web Chat) -->
-  <div id="qr-landing-screen" class="overlay-screen">
-    <div class="auth-card">
-      <!-- Concept 1 Emblem -->
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="68" height="68" style="margin-bottom:10px;">
-        <rect width="512" height="512" rx="116" fill="#05080f"/>
-        <rect x="14" y="14" width="484" height="484" rx="104" fill="#0b1528" stroke="#1f6feb" stroke-width="6"/>
-        <circle cx="256" cy="256" r="184" fill="none" stroke="#00f0ff" stroke-width="6" stroke-dasharray="140 35 40 35"/>
-        <path d="M168 158h176l34 34v116l-34 34H224l-46 42v-42h-10l-34-34V192z" fill="#111d35" stroke="#388bfd" stroke-width="8"/>
-        <rect x="184" y="196" width="32" height="108" fill="#ffffff"/>
-        <rect x="184" y="182" width="32" height="8" fill="#00f0ff"/>
-        <path d="M240 182h72l26 26v44l-26 26h-40v26h-32V182zm32 28v40h26l8-8v-24l-8-8h-26z" fill="#ffffff"/>
-        <circle cx="378" cy="144" r="16" fill="#00f0ff"/>
-      </svg>
-      <div><span class="landing-badge" id="landing-type-badge">QUANTUM INVITE</span></div>
-      <h3 style="margin-bottom: 6px; color: #f0f6fc;" id="landing-title">Connect on IPChat</h3>
-      <p style="font-size: 12px; color: #8b949e; line-height: 1.5;" id="landing-desc">
-        Encrypted chat invite mili hai. App install karein ya seedha Web Chat shuru karein:
-      </p>
-      <div class="landing-btn-stack">
-        <button onclick="triggerPwaInstall()">📲 Install App</button>
-        <button class="btn-primary-blue" onclick="proceedToWebChat()">🌐 Continue on Web Chat</button>
-      </div>
-    </div>
-  </div>
-
   <!-- First-Time Account Setup Modal -->
   <div id="auth-screen" class="overlay-screen">
     <div class="auth-card">
@@ -932,7 +894,7 @@
         <circle cx="378" cy="144" r="15" fill="#00f0ff"/>
       </svg>
       <h2 style="margin-bottom: 4px; color: #f0f6fc; letter-spacing: 0.6px;">IP<span style="color:#00f0ff;">CHAT</span></h2>
-      <p style="font-size: 11px; font-family: monospace; color: #58a6ff; letter-spacing: 1.4px; margin-bottom: 10px;">QUANTUM E2EE // AES-256</p>
+      <p style="font-size: 11px; font-family: monospace; color: #58a6ff; letter-spacing: 1.4px; margin-bottom: 10px;">127.0.0.1</p>
       <p style="font-size: 12px; color: #8b949e; margin-bottom: 4px;" id="auth-status-text">Connecting...</p>
       <input type="text" id="username-input" placeholder="Enter your name..." autocomplete="off" />
       <button id="login-submit-btn" class="btn-primary-blue" style="width: 100%;" onclick="handleLogin()" disabled>Please wait...</button>
@@ -971,7 +933,7 @@
           <div class="avatar-circle" id="settings-avatar">U</div>
           <div>
             <div style="font-weight:700; font-size:15px;" id="settings-display-name">User</div>
-            <div style="font-size:11px; color:#00f0ff; font-family:monospace;">● AES-256-GCM ACTIVE</div>
+            <div style="font-size:11px; color:#00f0ff; font-family:monospace;">● 127.0.0.1</div>
           </div>
         </div>
         <label style="font-size:12px; color:#8b949e; margin-top:4px;">Display Name</label>
@@ -1024,7 +986,7 @@
           </svg>
           <div class="brand-text-col">
             <div class="brand-title">IP<span>CHAT</span></div>
-            <div class="brand-subtag">AES-256 // E2EE</div>
+            <div class="brand-subtag">127.0.0.1</div>
           </div>
         </div>
 
@@ -1245,7 +1207,7 @@
 
     (function setupPwaManifest() {
       const manifest = {
-        name: "IPChat — Quantum E2EE",
+        name: "IPChat — 127.0.0.1",
         short_name: "IPChat",
         start_url: window.location.origin + window.location.pathname,
         display: "standalone",
@@ -1264,25 +1226,6 @@
       link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
       document.head.appendChild(link);
     })();
-
-    let deferredInstallPrompt = null;
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
-
-    async function triggerPwaInstall() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        if (choice && choice.outcome === "accepted") {
-          proceedToWebChat();
-        }
-      } else {
-        alert("App install karne ke liye browser ke ऊपर दाईं तरफ ⋮ (Menu) दबाएं और 'Add to Home screen' ya 'Install app' चुनें!");
-      }
-    }
 
     // ==========================================
     // 2. FIREBASE INITIALIZATION
@@ -1318,28 +1261,10 @@
       return null;
     }
 
+    // Store invite directly without showing any intermediate landing screen
     const initialInvite = parseInviteFromUrl(window.location.href);
     if (initialInvite) {
       localStorage.setItem("ipchat_pending_invite", JSON.stringify(initialInvite));
-      const landing = document.getElementById("qr-landing-screen");
-      const badge = document.getElementById("landing-type-badge");
-      const title = document.getElementById("landing-title");
-      const desc = document.getElementById("landing-desc");
-
-      if (initialInvite.mode === "personal") {
-        badge.textContent = "PERSONAL COMMS QR";
-        title.textContent = `Chat with ${initialInvite.targetName}`;
-        desc.textContent = `${initialInvite.targetName} se direct chat karne ke liye App install karein ya Web Chat chunein:`;
-      } else {
-        badge.textContent = "GROUP CHANNEL QR";
-        title.textContent = `Join Group ${initialInvite.room}`;
-        desc.textContent = `Group ${initialInvite.room} mein judne ke liye App install karein ya Web Chat chunein:`;
-      }
-      landing.style.display = "flex";
-    }
-
-    function proceedToWebChat() {
-      document.getElementById("qr-landing-screen").style.display = "none";
       if (window.history && window.history.replaceState) {
         window.history.replaceState({}, document.title, window.location.pathname);
       }
@@ -1737,7 +1662,6 @@
 
       ctx.drawImage(source, 50, 42, 200, 200);
 
-      // Draw Concept 1 Emblem + IPCHAT Wordmark on exported card
       const badgeImg = new Image();
       badgeImg.onload = () => {
         ctx.drawImage(badgeImg, 96, 263, 24, 24);
