@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0d1117">
+  <meta name="theme-color" content="#05080f">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>IPChat</title>
+  <!-- Concept 1 Quantum Comms Core Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%2305080f'/%3E%3Crect x='14' y='14' width='484' height='484' rx='104' fill='%230b1528' stroke='%231f6feb' stroke-width='6'/%3E%3Ccircle cx='256' cy='256' r='184' fill='none' stroke='%2300f0ff' stroke-width='6' stroke-dasharray='140 35 40 35'/%3E%3Cpath d='M168 158h176l34 34v116l-34 34H224l-46 42v-42h-10l-34-34V192z' fill='%23111d35' stroke='%23388bfd' stroke-width='8'/%3E%3Crect x='184' y='196' width='32' height='108' fill='%23ffffff'/%3E%3Crect x='184' y='182' width='32' height='8' fill='%2300f0ff'/%3E%3Cpath d='M240 182h72l26 26v44l-26 26h-40v26h-32V182zm32 28v40h26l8-8v-24l-8-8h-26z' fill='%23ffffff'/%3E%3Ccircle cx='378' cy='144' r='16' fill='%2300f0ff'/%3E%3C/svg%3E">
   <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -57,7 +59,7 @@
     .overlay-screen {
       position: fixed;
       inset: 0;
-      background: #0d1117;
+      background: #05080f;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -66,31 +68,32 @@
     }
     #qr-landing-screen { z-index: 220; display: none; }
     .auth-card {
-      background: #161b22;
-      border: 1px solid #30363d;
-      padding: 24px;
-      border-radius: 16px;
+      background: #0d1320;
+      border: 1px solid #1f3354;
+      padding: 26px 24px;
+      border-radius: 18px;
       width: 100%;
       max-width: 350px;
       text-align: center;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.65);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75);
     }
     .auth-card input {
       width: 100%;
       padding: 12px 14px;
       margin: 12px 0;
-      background: #0d1117;
+      background: #05080f;
       border: 1px solid #30363d;
       color: #f0f6fc;
       border-radius: 10px;
       outline: none;
       font-size: 14px;
     }
+    .auth-card input:focus { border-color: #00f0ff; }
     .landing-badge {
       display: inline-block;
-      background: rgba(31, 111, 235, 0.18);
-      color: #58a6ff;
-      border: 1px solid rgba(88, 166, 255, 0.35);
+      background: rgba(0, 240, 255, 0.12);
+      color: #00f0ff;
+      border: 1px solid rgba(0, 240, 255, 0.35);
       padding: 4px 12px;
       border-radius: 20px;
       font-size: 11px;
@@ -116,7 +119,7 @@
     .btn-danger { background: #da3633; color: #fff; }
 
     /* =========================================
-       SCREEN 1: HOME PAGE (SKETCH 1)
+       SCREEN 1: HOME PAGE
        ========================================= */
     #home-view {
       display: flex;
@@ -127,18 +130,37 @@
     }
 
     .home-header {
-      padding: 14px 16px 8px 16px;
+      padding: 12px 16px 8px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-shrink: 0;
     }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-text-col {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
     .brand-title {
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 800;
-      letter-spacing: -0.3px;
+      letter-spacing: 0.5px;
       color: #f0f6fc;
     }
+    .brand-title span { color: #00f0ff; }
+    .brand-subtag {
+      font-size: 9px;
+      font-family: monospace;
+      letter-spacing: 1.5px;
+      color: #58a6ff;
+      margin-top: 3px;
+    }
+
     .home-header-icons {
       display: flex;
       align-items: center;
@@ -221,7 +243,7 @@
       gap: 10px;
     }
 
-    /* Profile Card Row (Matches Sketch 1) */
+    /* Profile Card Row */
     .profile-row-card {
       display: flex;
       align-items: center;
@@ -289,7 +311,7 @@
     }
     .presence-dot.online { background: #2ea043; box-shadow: 0 0 6px #2ea043; }
 
-    /* Group Quick Join Bar inside Group Tab */
+    /* Group Quick Join Bar */
     .group-join-card {
       background: #161b22;
       border: 1px solid #30363d;
@@ -328,7 +350,7 @@
       color: #8b949e;
     }
 
-    /* Bottom Dual Pill Bar (Matches Sketch 1: Chats | Group Chat) */
+    /* Bottom Dual Pill Bar */
     .bottom-nav-bar {
       padding: 10px 14px 12px 14px;
       background: #0d1117;
@@ -357,7 +379,7 @@
     }
 
     /* =========================================
-       SCREEN 2: CHAT SCREEN (SKETCH 2)
+       SCREEN 2: CHAT SCREEN
        ========================================= */
     #chat-view {
       display: none;
@@ -594,7 +616,7 @@
       outline: none;
     }
 
-    /* Unified Bottom Pill Composer (Matches Sketch 2) */
+    /* Unified Bottom Pill Composer */
     .composer-outer {
       padding: 8px 12px 12px 12px;
       background: #010409;
@@ -660,14 +682,14 @@
     }
 
     /* =========================================
-       SCREEN 3: QR WINDOW (SKETCH 3)
+       SCREEN 3: QR WINDOW
        ========================================= */
     #qr-window-view {
       display: none;
       flex-direction: column;
       height: 100%;
       width: 100%;
-      background: #0d1117;
+      background: #05080f;
       position: fixed;
       inset: 0;
       max-width: 540px;
@@ -679,7 +701,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      border-bottom: 1px solid #21262d;
+      border-bottom: 1px solid #161b22;
       flex-shrink: 0;
     }
     .qr-mode-pills {
@@ -707,7 +729,7 @@
       color: #ffffff;
     }
 
-    /* My QR Tab Body (Overlapping Profile Avatar + IPChat Card + Download & Share) */
+    /* My QR Tab Body */
     #my-qr-pane {
       flex: 1;
       display: flex;
@@ -720,13 +742,14 @@
     .qr-flashcard {
       position: relative;
       background: #ffffff;
-      color: #0d1117;
+      color: #05080f;
       border-radius: 22px;
-      padding: 38px 24px 18px 24px;
+      padding: 38px 24px 16px 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      box-shadow: 0 12px 35px rgba(0,0,0,0.65);
+      box-shadow: 0 12px 35px rgba(0, 240, 255, 0.12);
+      border: 1px solid #1f6feb;
       margin-top: 22px;
     }
     .qr-card-avatar {
@@ -735,22 +758,26 @@
       width: 52px;
       height: 52px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #1f6feb, #388bfd);
-      color: #ffffff;
+      background: linear-gradient(135deg, #1f6feb, #00f0ff);
+      color: #05080f;
       font-size: 21px;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 4px solid #0d1117;
+      border: 4px solid #05080f;
     }
-    .qr-card-brand {
+    .qr-card-brand-row {
       margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 15px;
       font-weight: 800;
-      color: #0d1117;
-      letter-spacing: 0.4px;
+      color: #05080f;
+      letter-spacing: 0.5px;
     }
+    .qr-card-brand-row span { color: #1f6feb; }
     .qr-card-sub {
       font-size: 11px;
       color: #57606a;
@@ -774,7 +801,7 @@
       gap: 8px;
     }
 
-    /* Scan QR Tab Body (Camera Box + Label + Bottom-Left Select from Gallery) */
+    /* Scan QR Tab Body */
     #scan-qr-pane {
       display: none;
       flex: 1;
@@ -798,9 +825,9 @@
       height: 260px;
       border-radius: 20px;
       overflow: hidden;
-      border: 2px solid #388bfd;
+      border: 2px solid #00f0ff;
       background: #000000;
-      box-shadow: 0 0 25px rgba(56, 139, 253, 0.25);
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
     }
     .scanner-caption {
       font-size: 15px;
@@ -833,7 +860,7 @@
       font-weight: 600;
     }
 
-    /* Popup Modals (Add User, Settings, Group Members) */
+    /* Popup Modals */
     .popup-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 180; align-items: center; justify-content: center; padding: 16px; }
     .popup-card { background: #161b22; border: 1px solid #30363d; border-radius: 16px; width: 100%; max-width: 350px; overflow: hidden; }
     .popup-header { padding: 14px 16px; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
@@ -858,8 +885,19 @@
   <!-- QR Scan Landing Screen (Install App vs Web Chat) -->
   <div id="qr-landing-screen" class="overlay-screen">
     <div class="auth-card">
-      <span class="landing-badge" id="landing-type-badge">📱 IPChat Invite</span>
-      <h3 style="margin-bottom: 6px; color: #58a6ff;" id="landing-title">Connect on IPChat</h3>
+      <!-- Concept 1 Emblem -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="68" height="68" style="margin-bottom:10px;">
+        <rect width="512" height="512" rx="116" fill="#05080f"/>
+        <rect x="14" y="14" width="484" height="484" rx="104" fill="#0b1528" stroke="#1f6feb" stroke-width="6"/>
+        <circle cx="256" cy="256" r="184" fill="none" stroke="#00f0ff" stroke-width="6" stroke-dasharray="140 35 40 35"/>
+        <path d="M168 158h176l34 34v116l-34 34H224l-46 42v-42h-10l-34-34V192z" fill="#111d35" stroke="#388bfd" stroke-width="8"/>
+        <rect x="184" y="196" width="32" height="108" fill="#ffffff"/>
+        <rect x="184" y="182" width="32" height="8" fill="#00f0ff"/>
+        <path d="M240 182h72l26 26v44l-26 26h-40v26h-32V182zm32 28v40h26l8-8v-24l-8-8h-26z" fill="#ffffff"/>
+        <circle cx="378" cy="144" r="16" fill="#00f0ff"/>
+      </svg>
+      <div><span class="landing-badge" id="landing-type-badge">QUANTUM INVITE</span></div>
+      <h3 style="margin-bottom: 6px; color: #f0f6fc;" id="landing-title">Connect on IPChat</h3>
       <p style="font-size: 12px; color: #8b949e; line-height: 1.5;" id="landing-desc">
         Encrypted chat invite mili hai. App install karein ya seedha Web Chat shuru karein:
       </p>
@@ -873,8 +911,29 @@
   <!-- First-Time Account Setup Modal -->
   <div id="auth-screen" class="overlay-screen">
     <div class="auth-card">
-      <h2 style="margin-bottom: 6px; color: #f0f6fc;">IPChat</h2>
-      <p style="font-size: 12px; color: #8b949e; margin-bottom: 8px;" id="auth-status-text">Connecting...</p>
+      <!-- Concept 1 Quantum Comms Core Emblem -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="76" height="76" style="margin-bottom:10px;">
+        <defs>
+          <radialGradient id="authCoreGlow" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stop-color="#1f6feb" stop-opacity="0.45"/>
+            <stop offset="65%" stop-color="#0a1628" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#05080f"/>
+          </radialGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="#05080f"/>
+        <rect x="14" y="14" width="484" height="484" rx="104" fill="url(#authCoreGlow)" stroke="#1f6feb" stroke-width="5"/>
+        <circle cx="256" cy="256" r="184" fill="none" stroke="#00f0ff" stroke-width="6" stroke-dasharray="140 35 40 35"/>
+        <circle cx="256" cy="256" r="162" fill="none" stroke="#388bfd" stroke-width="2" stroke-dasharray="6 10" opacity="0.6"/>
+        <path d="M92 136V92h44M420 136V92h-44M92 376v44h44M420 376v44h-44" fill="none" stroke="#00f0ff" stroke-width="6" stroke-linecap="round"/>
+        <path d="M168 158h176l34 34v116l-34 34H224l-46 42v-42h-10l-34-34V192z" fill="#0d1526" stroke="#388bfd" stroke-width="7"/>
+        <rect x="184" y="196" width="32" height="108" fill="#ffffff"/>
+        <rect x="184" y="182" width="32" height="8" fill="#00f0ff"/>
+        <path d="M240 182h72l26 26v44l-26 26h-40v26h-32V182zm32 28v40h26l8-8v-24l-8-8h-26z" fill="#ffffff"/>
+        <circle cx="378" cy="144" r="15" fill="#00f0ff"/>
+      </svg>
+      <h2 style="margin-bottom: 4px; color: #f0f6fc; letter-spacing: 0.6px;">IP<span style="color:#00f0ff;">CHAT</span></h2>
+      <p style="font-size: 11px; font-family: monospace; color: #58a6ff; letter-spacing: 1.4px; margin-bottom: 10px;">QUANTUM E2EE // AES-256</p>
+      <p style="font-size: 12px; color: #8b949e; margin-bottom: 4px;" id="auth-status-text">Connecting...</p>
       <input type="text" id="username-input" placeholder="Enter your name..." autocomplete="off" />
       <button id="login-submit-btn" class="btn-primary-blue" style="width: 100%;" onclick="handleLogin()" disabled>Please wait...</button>
     </div>
@@ -912,7 +971,7 @@
           <div class="avatar-circle" id="settings-avatar">U</div>
           <div>
             <div style="font-weight:700; font-size:15px;" id="settings-display-name">User</div>
-            <div style="font-size:11px; color:#3fb950;">● End-to-End Encrypted</div>
+            <div style="font-size:11px; color:#00f0ff; font-family:monospace;">● AES-256-GCM ACTIVE</div>
           </div>
         </div>
         <label style="font-size:12px; color:#8b949e; margin-top:4px;">Display Name</label>
@@ -946,11 +1005,29 @@
 
   <div id="app-container">
     <!-- =========================================
-         1. HOME PAGE (MATCHES SKETCH 1)
+         1. HOME PAGE
          ========================================= -->
     <div id="home-view">
       <div class="home-header">
-        <div class="brand-title">IPChat</div>
+        <!-- Concept 1 Sci-Fi Brand Lockup -->
+        <div class="brand-lockup">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="36" height="36">
+            <rect width="512" height="512" rx="116" fill="#05080f"/>
+            <rect x="14" y="14" width="484" height="484" rx="104" fill="#0b1528" stroke="#1f6feb" stroke-width="10"/>
+            <circle cx="256" cy="256" r="184" fill="none" stroke="#00f0ff" stroke-width="10" stroke-dasharray="140 35 40 35"/>
+            <path d="M92 136V92h44M420 136V92h-44M92 376v44h44M420 376v44h-44" fill="none" stroke="#00f0ff" stroke-width="10" stroke-linecap="round"/>
+            <path d="M168 158h176l34 34v116l-34 34H224l-46 42v-42h-10l-34-34V192z" fill="#111d35" stroke="#388bfd" stroke-width="10"/>
+            <rect x="184" y="196" width="32" height="108" fill="#ffffff"/>
+            <rect x="184" y="182" width="32" height="8" fill="#00f0ff"/>
+            <path d="M240 182h72l26 26v44l-26 26h-40v26h-32V182zm32 28v40h26l8-8v-24l-8-8h-26z" fill="#ffffff"/>
+            <circle cx="378" cy="144" r="18" fill="#00f0ff"/>
+          </svg>
+          <div class="brand-text-col">
+            <div class="brand-title">IP<span>CHAT</span></div>
+            <div class="brand-subtag">AES-256 // E2EE</div>
+          </div>
+        </div>
+
         <div class="home-header-icons">
           <!-- Scan QR Icon Button -->
           <button type="button" class="icon-circle-btn" onclick="openQrWindow('scan', 'personal')" title="Scan QR">
@@ -1013,7 +1090,7 @@
         </div>
       </div>
 
-      <!-- Bottom Dual Pill Tabs (Chats | Group Chat) -->
+      <!-- Bottom Dual Pill Tabs -->
       <div class="bottom-nav-bar">
         <div class="nav-pill-btn active" id="nav-chats-pill" onclick="switchHomeTab('personal')">Chats</div>
         <div class="nav-pill-btn" id="nav-group-pill" onclick="switchHomeTab('group')">Group Chat</div>
@@ -1021,7 +1098,7 @@
     </div>
 
     <!-- =========================================
-         2. CHAT SCREEN (MATCHES SKETCH 2)
+         2. CHAT SCREEN
          ========================================= -->
     <div id="chat-view">
       <div class="chat-header">
@@ -1033,7 +1110,7 @@
             <div class="chat-header-sub" id="chat-header-subtitle">Encrypted</div>
           </div>
         </div>
-        <!-- Single QR Button on Top Right (No extra Add button, per Sketch 2) -->
+        <!-- Single QR Button on Top Right -->
         <button type="button" class="chat-qr-icon-btn" onclick="openContextQrWindow()" title="QR Code">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
@@ -1083,7 +1160,7 @@
         </div>
       </div>
 
-      <!-- Unified Bottom Pill Composer (Matches Sketch 2) -->
+      <!-- Unified Bottom Pill Composer -->
       <div class="composer-outer">
         <form id="chat-form">
           <input type="file" id="file-picker" style="display:none" accept="image/*,.pdf,.txt,.zip,.doc,.docx" onchange="handleFileSelected(event)" />
@@ -1099,7 +1176,7 @@
     </div>
 
     <!-- =========================================
-         3. QR WINDOW (MATCHES SKETCH 3)
+         3. QR WINDOW
          ========================================= -->
     <div id="qr-window-view">
       <div class="qr-win-header">
@@ -1110,12 +1187,21 @@
         </div>
       </div>
 
-      <!-- My QR Pane (Overlapping Profile Circle + IPChat Card + Download & Share) -->
+      <!-- My QR Pane -->
       <div id="my-qr-pane">
         <div class="qr-flashcard" id="qr-flashcard-capture">
           <div class="qr-card-avatar" id="qr-card-avatar-letter">U</div>
           <div id="qr-canvas-box"></div>
-          <div class="qr-card-brand">IPChat</div>
+          <div class="qr-card-brand-row">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="20" height="20">
+              <rect width="512" height="512" rx="116" fill="#05080f"/>
+              <circle cx="256" cy="256" r="184" fill="none" stroke="#00f0ff" stroke-width="14" stroke-dasharray="140 35 40 35"/>
+              <rect x="184" y="196" width="32" height="108" fill="#ffffff"/>
+              <rect x="184" y="182" width="32" height="8" fill="#00f0ff"/>
+              <path d="M240 182h72l26 26v44l-26 26h-40v26h-32V182zm32 28v40h26l8-8v-24l-8-8h-26z" fill="#ffffff"/>
+            </svg>
+            <div>IP<span>CHAT</span></div>
+          </div>
           <div class="qr-card-sub" id="qr-card-owner-label">User</div>
         </div>
 
@@ -1131,7 +1217,7 @@
         </div>
       </div>
 
-      <!-- Scan QR Pane (Viewfinder + Scan IPChat QR + Bottom-Left Select from Gallery) -->
+      <!-- Scan QR Pane -->
       <div id="scan-qr-pane">
         <div class="scanner-center-group">
           <div id="qr-reader-box"></div>
@@ -1141,7 +1227,7 @@
 
         <div class="gallery-pick-bar">
           <button type="button" class="gallery-btn" onclick="document.getElementById('qr-gallery-input').click()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
             </svg>
             <span>Select from Gallery</span>
@@ -1153,20 +1239,22 @@
 
   <script>
     // ==========================================
-    // 1. PWA MANIFEST & INSTALL PROMPT
+    // 1. PWA MANIFEST WITH CONCEPT 1 SCI-FI ICON
     // ==========================================
+    const CONCEPT_1_LOGO_URI = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%2305080f'/%3E%3Crect x='14' y='14' width='484' height='484' rx='104' fill='%230b1528' stroke='%231f6feb' stroke-width='6'/%3E%3Ccircle cx='256' cy='256' r='184' fill='none' stroke='%2300f0ff' stroke-width='6' stroke-dasharray='140 35 40 35'/%3E%3Cpath d='M92 136V92h44M420 136V92h-44M92 376v44h44M420 376v44h-44' fill='none' stroke='%2300f0ff' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M168 158h176l34 34v116l-34 34H224l-46 42v-42h-10l-34-34V192z' fill='%23111d35' stroke='%23388bfd' stroke-width='8'/%3E%3Crect x='184' y='196' width='32' height='108' fill='%23ffffff'/%3E%3Crect x='184' y='182' width='32' height='8' fill='%2300f0ff'/%3E%3Cpath d='M240 182h72l26 26v44l-26 26h-40v26h-32V182zm32 28v40h26l8-8v-24l-8-8h-26z' fill='%23ffffff'/%3E%3Ccircle cx='378' cy='144' r='16' fill='%2300f0ff'/%3E%3C/svg%3E";
+
     (function setupPwaManifest() {
       const manifest = {
-        name: "IPChat — Encrypted Messenger",
+        name: "IPChat — Quantum E2EE",
         short_name: "IPChat",
         start_url: window.location.origin + window.location.pathname,
         display: "standalone",
-        background_color: "#0d1117",
-        theme_color: "#0d1117",
+        background_color: "#05080f",
+        theme_color: "#05080f",
         icons: [
           {
-            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%231f6feb'/%3E%3Ctext x='96' y='125' font-size='96' text-anchor='middle' fill='white'%3E🔒%3C/text%3E%3C/svg%3E",
-            sizes: "192x192",
+            src: CONCEPT_1_LOGO_URI,
+            sizes: "512x512",
             type: "image/svg+xml"
           }
         ]
@@ -1239,11 +1327,11 @@
       const desc = document.getElementById("landing-desc");
 
       if (initialInvite.mode === "personal") {
-        badge.textContent = "👤 Personal Chat QR";
+        badge.textContent = "PERSONAL COMMS QR";
         title.textContent = `Chat with ${initialInvite.targetName}`;
         desc.textContent = `${initialInvite.targetName} se direct chat karne ke liye App install karein ya Web Chat chunein:`;
       } else {
-        badge.textContent = "👥 Group Chat QR";
+        badge.textContent = "GROUP CHANNEL QR";
         title.textContent = `Join Group ${initialInvite.room}`;
         desc.textContent = `Group ${initialInvite.room} mein judne ke liye App install karein ya Web Chat chunein:`;
       }
@@ -1263,8 +1351,8 @@
     let currentUid = null;
     let currentUser = localStorage.getItem("chat_username") || "";
 
-    let homeTab = "personal"; // "personal" | "group"
-    let chatMode = "personal"; // "personal" | "group"
+    let homeTab = "personal";
+    let chatMode = "personal";
     let activeChannelRef = null;
     let activePartnerUid = null;
     let activePartnerName = "";
@@ -1287,7 +1375,7 @@
     let toastTimer = null;
     let latestMsgId = null;
 
-    let qrContext = "personal"; // "personal" | "group"
+    let qrContext = "personal";
     let currentQrShareUrl = "";
     let html5QrScanner = null;
 
@@ -1517,7 +1605,6 @@
       });
     }
 
-    // Add User Modal
     function openAddUserModal() {
       document.getElementById("paste-invite-input").value = "";
       document.getElementById("add-user-modal").style.display = "flex";
@@ -1546,7 +1633,6 @@
       await applyParsedInvite(inv);
     }
 
-    // Settings Modal
     function openSettingsModal() {
       document.getElementById("settings-avatar").textContent = (currentUser || "U").charAt(0).toUpperCase();
       document.getElementById("settings-display-name").textContent = currentUser || "User";
@@ -1569,7 +1655,7 @@
     }
 
     // ==========================================
-    // 8. QR WINDOW (SKETCH 3: MY QR + SCAN QR + DOWNLOAD + GALLERY)
+    // 8. QR WINDOW (MY QR + SCAN QR + DOWNLOAD + GALLERY)
     // ==========================================
     function openQrWindow(initialTab = "my", contextType = "personal") {
       qrContext = contextType;
@@ -1629,7 +1715,7 @@
         text: shareUrl,
         width: 200,
         height: 200,
-        colorDark: "#000000",
+        colorDark: "#05080f",
         colorLight: "#ffffff",
         correctLevel: QRCode.CorrectLevel.M
       });
@@ -1643,28 +1729,35 @@
 
       const out = document.createElement("canvas");
       out.width = 300;
-      out.height = 360;
+      out.height = 365;
       const ctx = out.getContext("2d");
 
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, out.width, out.height);
 
-      ctx.drawImage(source, 50, 45, 200, 200);
+      ctx.drawImage(source, 50, 42, 200, 200);
 
-      ctx.fillStyle = "#0d1117";
-      ctx.font = "bold 20px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("IPChat", 150, 285);
+      // Draw Concept 1 Emblem + IPCHAT Wordmark on exported card
+      const badgeImg = new Image();
+      badgeImg.onload = () => {
+        ctx.drawImage(badgeImg, 96, 263, 24, 24);
+        ctx.fillStyle = "#05080f";
+        ctx.font = "bold 20px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("IPCHAT", 126, 282);
 
-      ctx.fillStyle = "#57606a";
-      ctx.font = "14px sans-serif";
-      const label = document.getElementById("qr-card-owner-label").textContent || "";
-      ctx.fillText(label, 150, 310);
+        ctx.fillStyle = "#57606a";
+        ctx.font = "13px sans-serif";
+        ctx.textAlign = "center";
+        const label = document.getElementById("qr-card-owner-label").textContent || "";
+        ctx.fillText(label, 150, 312);
 
-      const link = document.createElement("a");
-      link.download = `IPChat-QR-${label.replace(/\s+/g, "_")}.png`;
-      link.href = out.toDataURL("image/png");
-      link.click();
+        const link = document.createElement("a");
+        link.download = `IPChat-QR-${label.replace(/\s+/g, "_")}.png`;
+        link.href = out.toDataURL("image/png");
+        link.click();
+      };
+      badgeImg.src = CONCEPT_1_LOGO_URI;
     }
 
     function shareCurrentQrLink() {
@@ -1765,7 +1858,7 @@
     }
 
     // ==========================================
-    // 9. SAVED GROUPS STORAGE (GROUP LIST ON HOME)
+    // 9. SAVED GROUPS STORAGE
     // ==========================================
     function getSavedGroups() {
       try {
