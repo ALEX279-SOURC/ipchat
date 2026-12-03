@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#05080f">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>IPChat0</title>
+  <title>IPChat</title>
   <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <!-- Concept 1 Quantum Comms Core Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%2305080f'/%3E%3Crect x='14' y='14' width='484' height='484' rx='104' fill='%230b1528' stroke='%231f6feb' stroke-width='6'/%3E%3Ccircle cx='256' cy='256' r='184' fill='none' stroke='%2300f0ff' stroke-width='6' stroke-dasharray='140 35 40 35'/%3E%3Cpath d='M168 158h176l34 34v116l-34 34H224l-46 42v-42h-10l-34-34V192z' fill='%23111d35' stroke='%23388bfd' stroke-width='8'/%3E%3Crect x='184' y='196' width='32' height='108' fill='%23ffffff'/%3E%3Crect x='184' y='182' width='32' height='8' fill='%2300f0ff'/%3E%3Cpath d='M240 182h72l26 26v44l-26 26h-40v26h-32V182zm32 28v40h26l8-8v-24l-8-8h-26z' fill='%23ffffff'/%3E%3Ccircle cx='378' cy='144' r='16' fill='%2300f0ff'/%3E%3C/svg%3E">
   <!-- Firebase SDKs -->
@@ -25,7 +25,7 @@
     #app-container {
       display: flex;
       flex-direction: column;
-      height: 100dvh;
+      height: 100%;
       width: 100%;
       max-width: 540px;
       margin: 0 auto;
@@ -117,6 +117,7 @@
       height: 100%;
       width: 100%;
       position: relative;
+      overflow: hidden;
     }
 
     .home-header {
@@ -342,12 +343,15 @@
 
     /* Bottom Dual Pill Bar */
     .bottom-nav-bar {
-      padding: 10px 14px 12px 14px;
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom)) 14px;
       background: #0d1117;
       border-top: 1px solid #161b22;
       display: flex;
       gap: 10px;
       flex-shrink: 0;
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
     }
     .nav-pill-btn {
       flex: 1;
@@ -378,6 +382,7 @@
       width: 100%;
       background: #010409;
       position: relative;
+      overflow: hidden;
     }
 
     .chat-header {
@@ -1202,28 +1207,29 @@
   </div>
 
   <script>
-
-  (function fixDesktopModeLayout() {
-  function adjustZoom() {
-    const isTouch = navigator.maxTouchPoints > 1;
-    const isDesktopUA = /Windows|Macintosh|Linux x86_64/i.test(navigator.userAgent);
-    if (isTouch && isDesktopUA && window.innerWidth > 600) {
-      const targetWidth = window.screen.width || 390;
-      document.documentElement.style.zoom = (window.innerWidth / targetWidth).toFixed(2);
-    } else {
-      document.documentElement.style.zoom = "";
-    }
-  }
-  adjustZoom();
-  window.addEventListener("resize", adjustZoom);
-})();
+    (function fixDesktopModeLayout() {
+      function adjustZoom() {
+        const isTouch = navigator.maxTouchPoints > 1;
+        const isDesktopUA = /Windows|Macintosh|Linux x86_64/i.test(navigator.userAgent);
+        if (isTouch && isDesktopUA && window.innerWidth > 600) {
+          const targetWidth = window.screen.width || 390;
+          const scale = (window.innerWidth / targetWidth).toFixed(2);
+          document.documentElement.style.zoom = scale;
+          document.body.style.height = (window.innerHeight / scale) + "px";
+        } else {
+          document.documentElement.style.zoom = "";
+          document.body.style.height = "100%";
+        }
+      }
+      adjustZoom();
+      window.addEventListener("resize", adjustZoom);
+    })();
     
     // ==========================================
     // 1. PWA MANIFEST WITH CONCEPT 1 SCI-FI ICON
     // ==========================================
     const CONCEPT_1_LOGO_URI = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%2305080f'/%3E%3Crect x='14' y='14' width='484' height='484' rx='104' fill='%230b1528' stroke='%231f6feb' stroke-width='6'/%3E%3Ccircle cx='256' cy='256' r='184' fill='none' stroke='%2300f0ff' stroke-width='6' stroke-dasharray='140 35 40 35'/%3E%3Cpath d='M92 136V92h44M420 136V92h-44M92 376v44h44M420 376v44h-44' fill='none' stroke='%2300f0ff' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M168 158h176l34 34v116l-34 34H224l-46 42v-42h-10l-34-34V192z' fill='%23111d35' stroke='%23388bfd' stroke-width='8'/%3E%3Crect x='184' y='196' width='32' height='108' fill='%23ffffff'/%3E%3Crect x='184' y='182' width='32' height='8' fill='%2300f0ff'/%3E%3Cpath d='M240 182h72l26 26v44l-26 26h-40v26h-32V182zm32 28v40h26l8-8v-24l-8-8h-26z' fill='%23ffffff'/%3E%3Ccircle cx='378' cy='144' r='16' fill='%2300f0ff'/%3E%3C/svg%3E";
 
-    
     // ==========================================
     // 2. FIREBASE INITIALIZATION
     // ==========================================
@@ -1258,7 +1264,6 @@
       return null;
     }
 
-    // Store invite directly without showing any intermediate landing screen
     const initialInvite = parseInviteFromUrl(window.location.href);
     if (initialInvite) {
       localStorage.setItem("ipchat_pending_invite", JSON.stringify(initialInvite));
@@ -1420,7 +1425,7 @@
       } catch(e) {}
     }
 
-      if ("serviceWorker" in navigator) {
+    if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").then((reg) => {
         swRegistration = reg;
       }).catch(() => {});
