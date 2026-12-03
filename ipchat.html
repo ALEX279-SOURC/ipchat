@@ -1203,22 +1203,19 @@
 
   <script>
 
-    (function blockDesktopModeOnMobile() {
-  const isTouchDevice = navigator.maxTouchPoints > 1;
-  const isDesktopUA = /Windows|Macintosh|Linux x86_64/i.test(navigator.userAgent);
-
-  if (isTouchDevice && isDesktopUA) {
-    document.body.innerHTML = `
-      <div style="position:fixed;inset:0;background:#05080f;color:#e6edf3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:sans-serif;z-index:999999;">
-        <div style="font-size:44px;margin-bottom:12px;">📱</div>
-        <h2 style="margin:0 0 10px;color:#00f0ff;font-size:20px;">Desktop Mode Blocked</h2>
-        <p style="margin:0;color:#8b949e;font-size:14px;line-height:1.5;max-width:300px;">
-          IPChat sirf Mobile View mein kaam karta hai.<br><br>
-          Chrome ke <b>⋮ (3 dots)</b> menu mein jakar <b>"Desktop site"</b> ko OFF karein aur page reload karein.
-        </p>
-      </div>
-    `;
+  (function fixDesktopModeLayout() {
+  function adjustZoom() {
+    const isTouch = navigator.maxTouchPoints > 1;
+    const isDesktopUA = /Windows|Macintosh|Linux x86_64/i.test(navigator.userAgent);
+    if (isTouch && isDesktopUA && window.innerWidth > 600) {
+      const targetWidth = window.screen.width || 390;
+      document.documentElement.style.zoom = (window.innerWidth / targetWidth).toFixed(2);
+    } else {
+      document.documentElement.style.zoom = "";
+    }
   }
+  adjustZoom();
+  window.addEventListener("resize", adjustZoom);
 })();
     
     // ==========================================
