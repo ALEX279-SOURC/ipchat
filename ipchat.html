@@ -25,7 +25,8 @@
     #app-container {
       display: flex;
       flex-direction: column;
-      height: 100%;
+      height: 100dvh;
+      max-height: 100%;
       width: 100%;
       max-width: 540px;
       margin: 0 auto;
@@ -373,6 +374,9 @@
       align-items: center;
       justify-content: space-between;
       flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 25;
     }
     .chat-header-left {
       display: flex;
@@ -1256,20 +1260,31 @@
   <script>
     (function fixDesktopModeLayout() {
       function adjustZoom() {
+        const appEl = document.getElementById("app-container");
         const isTouch = navigator.maxTouchPoints > 1;
         const isDesktopUA = /Windows|Macintosh|Linux x86_64/i.test(navigator.userAgent);
+        const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+
         if (isTouch && isDesktopUA && window.innerWidth > 600) {
           const targetWidth = window.screen.width || 390;
           const scale = (window.innerWidth / targetWidth).toFixed(2);
           document.documentElement.style.zoom = scale;
-          document.body.style.height = (window.innerHeight / scale) + "px";
+          if (appEl) appEl.style.height = (vh / scale) + "px";
         } else {
           document.documentElement.style.zoom = "";
-          document.body.style.height = "100%";
+          if (appEl) appEl.style.height = vh + "px";
+        }
+
+        const chatBoxEl = document.getElementById("chat-box");
+        if (chatBoxEl) {
+          chatBoxEl.scrollTop = chatBoxEl.scrollHeight;
         }
       }
       adjustZoom();
       window.addEventListener("resize", adjustZoom);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", adjustZoom);
+      }
     })();
 
     // ==========================================
@@ -1454,7 +1469,7 @@
     }
 
     // ==========================================
-    // 6. AUDIO & SYSTEM NOTIFICATIONS (NO IN-APP BLUE POPUP)
+    // 6. AUDIO & SYSTEM NOTIFICATIONS
     // ==========================================
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playBeep() {
@@ -1485,7 +1500,6 @@
       }
     }
 
-    // Only plays subtle chime inside app; triggers OS notification only when chat is NOT open
     function notifyNewIncoming(title, message, sendSystemNotification = true) {
       playBeep();
       if (sendSystemNotification && "Notification" in window && Notification.permission === "granted") {
@@ -1625,7 +1639,7 @@
       closeSettingsModal();
     }
 
-    // Deactivate Account: Logout only (keeps database records intact)
+    // Deactivate Account: Logout only
     function deactivateUserAccount() {
       if (!confirm("Deactivate account and logout? Your chats will stay saved in database.")) return;
       cleanupActiveChannel();
@@ -1650,7 +1664,7 @@
       document.getElementById("auth-screen").style.display = "flex";
     }
 
-    // Delete Account Permanently: Wipes all user data from Firebase DB & Auth
+    // Delete Account Permanently
     async function permanentlyDeleteAccount() {
       if (!currentUid) return;
       if (!confirm("⚠️ WARNING: Isse aapka account, saari personal chats, aur status database se hamesha ke liye delete ho jayenge. Continue?")) return;
@@ -1670,7 +1684,6 @@
 
         const uidToDelete = currentUid;
 
-        // 1. Delete all personal chat threads & remove self from partners' chat lists
         const userChatsSnap = await db.ref(`/userChats/${uidToDelete}`).once("value");
         const partners = userChatsSnap.val() || {};
         for (const partnerUid of Object.keys(partners)) {
@@ -1680,17 +1693,14 @@
           await db.ref(`/userChats/${partnerUid}/${uidToDelete}`).remove().catch(() => {});
         }
 
-        // 2. Remove userChats & online status node
         await db.ref(`/userChats/${uidToDelete}`).remove().catch(() => {});
         await db.ref(`/status/${uidToDelete}`).remove().catch(() => {});
 
-        // 3. Clear all local storage
         localStorage.removeItem("chat_username");
         localStorage.removeItem("ipchat_saved_groups");
         localStorage.removeItem("ipchat_pending_invite");
         currentUser = "";
 
-        // 4. Delete Firebase Auth anonymous user & create fresh session
         if (auth.currentUser) {
           await auth.currentUser.delete().catch(async () => {
             await auth.signOut();
@@ -2783,7 +2793,6 @@
           renderMessageBubble(msgId, fullMsg, false, null);
           markLatestAsSeen(msgId);
 
-          // Inside active chat: play subtle sound only for fresh incoming messages (no blue toast, no repeat old notifications)
           if (isFreshMessage && fullMsg.senderUid !== currentUid) {
             notifyNewIncoming(`IPChat - ${fullMsg.sender}`, fullMsg.text || "Encrypted media", false);
           }
@@ -2861,7 +2870,6 @@
           const pName = (info && info.name) ? info.name : "User";
           const preview = (info && info.lastPreview) ? info.lastPreview : "Tap to chat";
 
-          // Notify only ONCE for brand-new messages arriving while user is NOT inside that chat
           if (info && info.updatedAt && info.updatedAt > lastNotifiedHomeTs && activePartnerUid !== partnerUid) {
             const notifKey = `${partnerUid}_${info.updatedAt}`;
             if (!notifiedMsgKeys.has(notifKey)) {
