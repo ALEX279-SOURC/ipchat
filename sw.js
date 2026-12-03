@@ -1,4 +1,4 @@
-const CACHE_NAME = "ipchat-v2";
+const CACHE_NAME = "ipchat-v3";
 const ASSETS = ["./ipchat.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
