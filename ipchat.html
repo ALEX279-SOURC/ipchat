@@ -421,8 +421,8 @@
       color: #8b949e;
     }
     .chat-qr-icon-btn {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       background: #21262d;
       border: 1px solid #30363d;
@@ -432,6 +432,10 @@
       justify-content: center;
       padding: 0;
       flex-shrink: 0;
+    }
+    .chat-qr-icon-btn.call-btn-accent {
+      color: #3fb950;
+      border-color: rgba(63, 185, 80, 0.35);
     }
 
     /* Pinned Banner */
@@ -846,6 +850,138 @@
       font-weight: 600;
     }
 
+    /* =========================================
+       SCREEN 4: VOICE & VIDEO CALLING OVERLAY
+       ========================================= */
+    #call-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      max-width: 540px;
+      margin: 0 auto;
+      background: radial-gradient(circle at top, #111d35 0%, #05080f 85%);
+      z-index: 250;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .call-video-stage {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: none;
+      background: #000000;
+    }
+    #remote-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    #local-video {
+      position: absolute;
+      top: 74px;
+      right: 16px;
+      width: 106px;
+      height: 152px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 2px solid #00f0ff;
+      background: #0d1117;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+      z-index: 3;
+      transform: scaleX(-1);
+    }
+    .call-top-info {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 46px 20px 20px 20px;
+      text-align: center;
+      background: linear-gradient(to bottom, rgba(5,8,15,0.85), transparent);
+    }
+    .call-avatar-ring {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1f6feb, #00f0ff);
+      color: #05080f;
+      font-size: 38px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      box-shadow: 0 0 0 8px rgba(0, 240, 255, 0.14);
+      animation: callPulse 1.8s infinite ease-in-out;
+    }
+    @keyframes callPulse {
+      0%, 100% { box-shadow: 0 0 0 6px rgba(0, 240, 255, 0.15); }
+      50% { box-shadow: 0 0 0 18px rgba(0, 240, 255, 0.03); }
+    }
+    .call-peer-name {
+      font-size: 24px;
+      font-weight: 800;
+      color: #f0f6fc;
+      margin-bottom: 6px;
+    }
+    .call-status-label {
+      font-size: 14px;
+      color: #00f0ff;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+    .call-bottom-controls {
+      position: relative;
+      z-index: 4;
+      padding: 26px 20px calc(36px + env(safe-area-inset-bottom)) 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      background: linear-gradient(to top, rgba(5,8,15,0.92), transparent);
+    }
+    .call-btn-cluster {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+    }
+    .call-round-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #161b22;
+      border: 1px solid #30363d;
+      color: #f0f6fc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    }
+    .call-round-btn.active-toggle {
+      background: #f0f6fc;
+      color: #05080f;
+    }
+    .call-round-btn.accept-call {
+      width: 66px;
+      height: 66px;
+      background: #238636;
+      border-color: #2ea043;
+      color: #ffffff;
+    }
+    .call-round-btn.end-call {
+      width: 66px;
+      height: 66px;
+      background: #da3633;
+      border-color: #f85149;
+      color: #ffffff;
+    }
+
     /* Popup Modals & Account Center */
     .popup-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 180; align-items: center; justify-content: center; padding: 16px; }
     .popup-card { background: #161b22; border: 1px solid #30363d; border-radius: 16px; width: 100%; max-width: 360px; overflow: hidden; }
@@ -902,7 +1038,6 @@
   <!-- First-Time Account Setup Modal -->
   <div id="auth-screen" class="overlay-screen">
     <div class="auth-card">
-      <!-- Concept 1 Quantum Comms Core Emblem -->
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="76" height="76" style="margin-bottom:10px;">
         <defs>
           <radialGradient id="authCoreGlow" cx="50%" cy="50%" r="55%">
@@ -1016,7 +1151,6 @@
          ========================================= -->
     <div id="home-view">
       <div class="home-header">
-        <!-- Concept 1 Sci-Fi Brand Lockup -->
         <div class="brand-lockup">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="36" height="36">
             <rect width="512" height="512" rx="116" fill="#05080f"/>
@@ -1036,20 +1170,17 @@
         </div>
 
         <div class="home-header-icons">
-          <!-- Scan QR Icon Button -->
           <button type="button" class="icon-circle-btn" onclick="openQrWindow('scan', 'personal')" title="Scan QR">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
               <rect x="7" y="7" width="10" height="10" rx="1"/>
             </svg>
           </button>
-          <!-- Three Dots Menu Button -->
           <button type="button" class="icon-circle-btn" id="dots-menu-btn" onclick="toggleHomeDropdown()" title="Menu">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
               <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
             </svg>
           </button>
-          <!-- Dropdown: Add User, New Group, Settings -->
           <div id="home-dropdown-menu" class="dropdown-menu-box">
             <div class="dropdown-item" onclick="closeHomeDropdown(); openAddUserModal();">Add User</div>
             <div class="dropdown-item" onclick="closeHomeDropdown(); createAndOpenNewGroup();">New Group</div>
@@ -1118,17 +1249,29 @@
           </div>
         </div>
 
-        <!-- Top Right: QR Button + 3 Dots Menu (Delete Chat) -->
+        <!-- Top Right: Voice Call + Video Call + QR Button + 3 Dots Menu -->
         <div class="chat-header-actions">
+          <button type="button" class="chat-qr-icon-btn call-btn-accent" id="voice-call-btn" onclick="startOutgoingCall(false)" title="Voice Call">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </button>
+
+          <button type="button" class="chat-qr-icon-btn call-btn-accent" id="video-call-btn" onclick="startOutgoingCall(true)" title="Video Call">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+            </svg>
+          </button>
+
           <button type="button" class="chat-qr-icon-btn" onclick="openContextQrWindow()" title="QR Code">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
               <path d="M14 14h3v3h-3z"/><path d="M18 18h3v3h-3z"/><path d="M14 20h2"/><path d="M20 14v2"/>
             </svg>
           </button>
 
           <button type="button" class="chat-qr-icon-btn" id="chat-dots-btn" onclick="toggleChatDropdown()" title="Chat Options">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
               <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
             </svg>
           </button>
@@ -1251,6 +1394,66 @@
               <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
             </svg>
             <span>Select from Gallery</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================
+         4. VOICE & VIDEO CALLING OVERLAY
+         ========================================= -->
+    <div id="call-overlay">
+      <div class="call-video-stage" id="call-video-stage">
+        <video id="remote-video" autoplay playsinline></video>
+        <video id="local-video" autoplay playsinline muted></video>
+      </div>
+      <audio id="remote-audio" autoplay playsinline></audio>
+
+      <div class="call-top-info" id="call-top-info">
+        <div class="call-avatar-ring" id="call-avatar-letter">U</div>
+        <div class="call-peer-name" id="call-peer-name">User</div>
+        <div class="call-status-label" id="call-status-label">Calling...</div>
+      </div>
+
+      <div class="call-bottom-controls">
+        <!-- Incoming Call Buttons (Accept / Decline) -->
+        <div class="call-btn-cluster" id="incoming-call-controls" style="display:none;">
+          <button type="button" class="call-round-btn end-call" onclick="rejectIncomingCall()" title="Decline">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.996.996 0 0 1 0-1.41C2.9 9.06 7.21 7.5 12 7.5s9.1 1.56 11.71 4.17c.39.39.39 1.02 0 1.41l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/>
+            </svg>
+          </button>
+          <button type="button" class="call-round-btn accept-call" onclick="acceptIncomingCall()" title="Accept">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Active / Outgoing Call Buttons (Mute, Camera Toggle, Flip Camera, End Call) -->
+        <div class="call-btn-cluster" id="active-call-controls" style="display:none;">
+          <button type="button" class="call-round-btn" id="btn-toggle-mic" onclick="toggleCallMic()" title="Mute/Unmute">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+          </button>
+
+          <button type="button" class="call-round-btn" id="btn-toggle-cam" onclick="toggleCallCamera()" title="Video On/Off" style="display:none;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+            </svg>
+          </button>
+
+          <button type="button" class="call-round-btn" id="btn-switch-cam" onclick="switchCallCameraFacing()" title="Flip Camera" style="display:none;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/>
+            </svg>
+          </button>
+
+          <button type="button" class="call-round-btn end-call" onclick="hangupCurrentCall(true)" title="End Call">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.996.996 0 0 1 0-1.41C2.9 9.06 7.21 7.5 12 7.5s9.1 1.56 11.71 4.17c.39.39.39 1.02 0 1.41l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/>
+            </svg>
           </button>
         </div>
       </div>
@@ -1474,6 +1677,7 @@
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playBeep() {
       try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = "sine";
@@ -1510,6 +1714,422 @@
           try { new Notification(title, options); } catch(e) {}
         }
       }
+    }
+
+    // ==========================================
+    // 6B. WEBRTC VOICE & VIDEO CALLING ENGINE
+    // ==========================================
+    const rtcConfig = {
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" },
+        { urls: "stun:stun2.l.google.com:19302" }
+      ]
+    };
+
+    let peerConnection = null;
+    let localCallStream = null;
+    let activeCallRef = null;
+    let incomingCallListenerRef = null;
+    let incomingCallData = null;
+    let isVideoCallMode = false;
+    let isMicMuted = false;
+    let isCamMuted = false;
+    let currentFacingMode = "user";
+    let callTimerInterval = null;
+    let callStartSeconds = 0;
+    let ringtoneInterval = null;
+
+    function startCallRingtone() {
+      stopCallRingtone();
+      const ringOnce = () => {
+        try {
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(554.37, audioCtx.currentTime + 0.18);
+          osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.36);
+          gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.65);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.65);
+          if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+        } catch (e) {}
+      };
+      ringOnce();
+      ringtoneInterval = setInterval(ringOnce, 2000);
+    }
+
+    function stopCallRingtone() {
+      if (ringtoneInterval) {
+        clearInterval(ringtoneInterval);
+        ringtoneInterval = null;
+      }
+      if (navigator.vibrate) navigator.vibrate(0);
+    }
+
+    function startCallDurationTimer() {
+      stopCallDurationTimer();
+      callStartSeconds = 0;
+      const statusEl = document.getElementById("call-status-label");
+      statusEl.textContent = "00:00";
+      callTimerInterval = setInterval(() => {
+        callStartSeconds++;
+        const mins = String(Math.floor(callStartSeconds / 60)).padStart(2, "0");
+        const secs = String(callStartSeconds % 60).padStart(2, "0");
+        statusEl.textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function stopCallDurationTimer() {
+      if (callTimerInterval) {
+        clearInterval(callTimerInterval);
+        callTimerInterval = null;
+      }
+    }
+
+    function subscribeToIncomingCalls() {
+      if (!currentUid) return;
+      if (incomingCallListenerRef) incomingCallListenerRef.off();
+
+      incomingCallListenerRef = db.ref(`/incomingCalls/${currentUid}`);
+      incomingCallListenerRef.on("value", (snap) => {
+        const val = snap.val();
+        if (!val) {
+          if (incomingCallData && !peerConnection) {
+            cleanupCallSession();
+          }
+          return;
+        }
+        if (peerConnection || activeCallRef) {
+          return;
+        }
+        if (val.createdAt && (Date.now() - val.createdAt > 45000)) {
+          db.ref(`/incomingCalls/${currentUid}`).remove().catch(() => {});
+          return;
+        }
+
+        incomingCallData = val;
+        isVideoCallMode = !!val.isVideo;
+        showCallOverlay({
+          peerName: val.callerName || "User",
+          statusText: val.isVideo ? "Incoming Video Call..." : "Incoming Voice Call...",
+          mode: "incoming",
+          isVideo: isVideoCallMode
+        });
+        startCallRingtone();
+      });
+    }
+
+    function showCallOverlay({ peerName, statusText, mode, isVideo }) {
+      const overlay = document.getElementById("call-overlay");
+      document.getElementById("call-avatar-letter").textContent = (peerName || "U").charAt(0).toUpperCase();
+      document.getElementById("call-peer-name").textContent = peerName || "User";
+      document.getElementById("call-status-label").textContent = statusText;
+
+      document.getElementById("incoming-call-controls").style.display = (mode === "incoming") ? "flex" : "none";
+      document.getElementById("active-call-controls").style.display = (mode === "active") ? "flex" : "none";
+
+      document.getElementById("btn-toggle-cam").style.display = isVideo ? "flex" : "none";
+      document.getElementById("btn-switch-cam").style.display = isVideo ? "flex" : "none";
+      document.getElementById("call-video-stage").style.display = isVideo ? "block" : "none";
+      document.getElementById("call-avatar-letter").style.display = isVideo ? "none" : "flex";
+
+      overlay.style.display = "flex";
+    }
+
+    async function acquireCallMedia(withVideo) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("Camera/Microphone browser mein supported nahi hai.");
+      }
+      const constraints = {
+        audio: { echoCancellation: true, noiseSuppression: true },
+        video: withVideo ? { facingMode: currentFacingMode, width: { ideal: 640 }, height: { ideal: 480 } } : false
+      };
+      localCallStream = await navigator.mediaDevices.getUserMedia(constraints);
+      const localVid = document.getElementById("local-video");
+      if (withVideo) {
+        localVid.srcObject = localCallStream;
+      } else {
+        localVid.srcObject = null;
+      }
+      return localCallStream;
+    }
+
+    function createPeerConnection(callRef, localCandidateSide, remoteCandidateSide) {
+      const pc = new RTCPeerConnection(rtcConfig);
+
+      if (localCallStream) {
+        localCallStream.getTracks().forEach(track => pc.addTrack(track, localCallStream));
+      }
+
+      const remoteStream = new MediaStream();
+      document.getElementById("remote-video").srcObject = remoteStream;
+      document.getElementById("remote-audio").srcObject = remoteStream;
+
+      pc.ontrack = (event) => {
+        event.streams[0].getTracks().forEach(track => {
+          remoteStream.addTrack(track);
+        });
+      };
+
+      pc.onicecandidate = (event) => {
+        if (event.candidate && activeCallRef) {
+          callRef.child(localCandidateSide).push(event.candidate.toJSON()).catch(() => {});
+        }
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === "connected") {
+          stopCallRingtone();
+          startCallDurationTimer();
+        } else if (pc.connectionState === "disconnected" || pc.connectionState === "failed" || pc.connectionState === "closed") {
+          hangupCurrentCall(true);
+        }
+      };
+
+      callRef.child(remoteCandidateSide).on("child_added", async (snap) => {
+        const cand = snap.val();
+        if (cand && pc.remoteDescription) {
+          try {
+            await pc.addIceCandidate(new RTCIceCandidate(cand));
+          } catch (e) {}
+        }
+      });
+
+      return pc;
+    }
+
+    async function startOutgoingCall(withVideo) {
+      if (chatMode !== "personal" || !activePartnerUid || !currentUid) return;
+      if (peerConnection || activeCallRef) return;
+
+      isVideoCallMode = withVideo;
+      isMicMuted = false;
+      isCamMuted = false;
+      currentFacingMode = "user";
+      document.getElementById("btn-toggle-mic").classList.remove("active-toggle");
+      document.getElementById("btn-toggle-cam").classList.remove("active-toggle");
+
+      showCallOverlay({
+        peerName: activePartnerName || "User",
+        statusText: withVideo ? "Starting Video Call..." : "Calling...",
+        mode: "active",
+        isVideo: withVideo
+      });
+
+      try {
+        await acquireCallMedia(withVideo);
+
+        const sortedPair = [currentUid, activePartnerUid].sort();
+        const callId = `${sortedPair[0]}_${sortedPair[1]}_${Date.now()}`;
+        const callRef = db.ref(`/calls/${callId}`);
+        activeCallRef = callRef;
+
+        callRef.onDisconnect().remove();
+        db.ref(`/incomingCalls/${activePartnerUid}`).onDisconnect().remove();
+
+        peerConnection = createPeerConnection(callRef, "callerCandidates", "calleeCandidates");
+
+        const offer = await peerConnection.createOffer();
+        await peerConnection.setLocalDescription(offer);
+
+        await callRef.set({
+          callerUid: currentUid,
+          callerName: currentUser,
+          calleeUid: activePartnerUid,
+          isVideo: withVideo,
+          status: "ringing",
+          offer: { type: offer.type, sdp: offer.sdp }
+        });
+
+        await db.ref(`/incomingCalls/${activePartnerUid}`).set({
+          callId: callId,
+          callerUid: currentUid,
+          callerName: currentUser,
+          isVideo: withVideo,
+          createdAt: firebase.database.ServerValue.TIMESTAMP
+        });
+
+        document.getElementById("call-status-label").textContent = "Ringing...";
+
+        callRef.on("value", async (snap) => {
+          const data = snap.val();
+          if (!data) {
+            cleanupCallSession();
+            return;
+          }
+          if (data.status === "rejected" || data.status === "ended") {
+            document.getElementById("call-status-label").textContent = data.status === "rejected" ? "Call Declined" : "Call Ended";
+            setTimeout(() => cleanupCallSession(), 900);
+            return;
+          }
+          if (data.answer && peerConnection && !peerConnection.currentRemoteDescription) {
+            try {
+              await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+            } catch (e) {}
+          }
+        });
+      } catch (err) {
+        alert("Call start nahi ho payi: " + (err.message || "Permission denied"));
+        cleanupCallSession();
+      }
+    }
+
+    async function acceptIncomingCall() {
+      if (!incomingCallData || !currentUid) return;
+      stopCallRingtone();
+
+      const { callId, callerName, isVideo } = incomingCallData;
+      incomingCallData = null;
+      isVideoCallMode = !!isVideo;
+      isMicMuted = false;
+      isCamMuted = false;
+      currentFacingMode = "user";
+      document.getElementById("btn-toggle-mic").classList.remove("active-toggle");
+      document.getElementById("btn-toggle-cam").classList.remove("active-toggle");
+
+      showCallOverlay({
+        peerName: callerName || "User",
+        statusText: "Connecting...",
+        mode: "active",
+        isVideo: isVideoCallMode
+      });
+
+      try {
+        await db.ref(`/incomingCalls/${currentUid}`).remove().catch(() => {});
+        await acquireCallMedia(isVideoCallMode);
+
+        const callRef = db.ref(`/calls/${callId}`);
+        activeCallRef = callRef;
+        callRef.onDisconnect().remove();
+
+        const snap = await callRef.once("value");
+        const callDoc = snap.val();
+        if (!callDoc || !callDoc.offer) {
+          cleanupCallSession();
+          return;
+        }
+
+        peerConnection = createPeerConnection(callRef, "calleeCandidates", "callerCandidates");
+
+        await peerConnection.setRemoteDescription(new RTCSessionDescription(callDoc.offer));
+        const answer = await peerConnection.createAnswer();
+        await peerConnection.setLocalDescription(answer);
+
+        await callRef.update({
+          status: "connected",
+          answer: { type: answer.type, sdp: answer.sdp }
+        });
+
+        callRef.on("value", (s) => {
+          const d = s.val();
+          if (!d || d.status === "ended") {
+            cleanupCallSession();
+          }
+        });
+      } catch (err) {
+        alert("Call connect nahi ho payi: " + (err.message || "Permission denied"));
+        hangupCurrentCall(true);
+      }
+    }
+
+    async function rejectIncomingCall() {
+      stopCallRingtone();
+      if (incomingCallData && incomingCallData.callId) {
+        await db.ref(`/calls/${incomingCallData.callId}`).update({ status: "rejected" }).catch(() => {});
+        setTimeout(() => {
+          if (incomingCallData && incomingCallData.callId) {
+            db.ref(`/calls/${incomingCallData.callId}`).remove().catch(() => {});
+          }
+        }, 1200);
+      }
+      if (currentUid) {
+        await db.ref(`/incomingCalls/${currentUid}`).remove().catch(() => {});
+      }
+      incomingCallData = null;
+      cleanupCallSession();
+    }
+
+    async function hangupCurrentCall(notifyPeer = true) {
+      stopCallRingtone();
+      if (notifyPeer && activeCallRef) {
+        await activeCallRef.update({ status: "ended" }).catch(() => {});
+        const refToRemove = activeCallRef;
+        setTimeout(() => refToRemove.remove().catch(() => {}), 1000);
+      }
+      if (activePartnerUid) {
+        db.ref(`/incomingCalls/${activePartnerUid}`).remove().catch(() => {});
+      }
+      if (currentUid) {
+        db.ref(`/incomingCalls/${currentUid}`).remove().catch(() => {});
+      }
+      cleanupCallSession();
+    }
+
+    function cleanupCallSession() {
+      stopCallRingtone();
+      stopCallDurationTimer();
+
+      if (activeCallRef) {
+        activeCallRef.off();
+        activeCallRef.child("callerCandidates").off();
+        activeCallRef.child("calleeCandidates").off();
+        activeCallRef = null;
+      }
+      if (peerConnection) {
+        try { peerConnection.close(); } catch (e) {}
+        peerConnection = null;
+      }
+      if (localCallStream) {
+        localCallStream.getTracks().forEach(t => t.stop());
+        localCallStream = null;
+      }
+
+      document.getElementById("remote-video").srcObject = null;
+      document.getElementById("local-video").srcObject = null;
+      document.getElementById("remote-audio").srcObject = null;
+      document.getElementById("call-overlay").style.display = "none";
+      incomingCallData = null;
+    }
+
+    function toggleCallMic() {
+      if (!localCallStream) return;
+      isMicMuted = !isMicMuted;
+      localCallStream.getAudioTracks().forEach(t => { t.enabled = !isMicMuted; });
+      document.getElementById("btn-toggle-mic").classList.toggle("active-toggle", isMicMuted);
+    }
+
+    function toggleCallCamera() {
+      if (!localCallStream || !isVideoCallMode) return;
+      isCamMuted = !isCamMuted;
+      localCallStream.getVideoTracks().forEach(t => { t.enabled = !isCamMuted; });
+      document.getElementById("btn-toggle-cam").classList.toggle("active-toggle", isCamMuted);
+    }
+
+    async function switchCallCameraFacing() {
+      if (!localCallStream || !isVideoCallMode || !peerConnection) return;
+      currentFacingMode = (currentFacingMode === "user") ? "environment" : "user";
+      try {
+        const newStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: currentFacingMode, width: { ideal: 640 }, height: { ideal: 480 } }
+        });
+        const newVideoTrack = newStream.getVideoTracks()[0];
+        const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === "video");
+        if (sender && newVideoTrack) {
+          await sender.replaceTrack(newVideoTrack);
+        }
+        localCallStream.getVideoTracks().forEach(t => t.stop());
+        localCallStream.removeTrack(localCallStream.getVideoTracks()[0]);
+        localCallStream.addTrack(newVideoTrack);
+        const localVid = document.getElementById("local-video");
+        localVid.srcObject = localCallStream;
+        localVid.style.transform = (currentFacingMode === "user") ? "scaleX(-1)" : "scaleX(1)";
+      } catch (e) {}
     }
 
     // ==========================================
@@ -1639,13 +2259,17 @@
       closeSettingsModal();
     }
 
-    // Deactivate Account: Logout only
     function deactivateUserAccount() {
       if (!confirm("Deactivate account and logout? Your chats will stay saved in database.")) return;
+      cleanupCallSession();
       cleanupActiveChannel();
       if (userChatsListRef) {
         userChatsListRef.off();
         userChatsListRef = null;
+      }
+      if (incomingCallListenerRef) {
+        incomingCallListenerRef.off();
+        incomingCallListenerRef = null;
       }
       if (currentUid) {
         db.ref(`/status/${currentUid}`).set({
@@ -1664,7 +2288,6 @@
       document.getElementById("auth-screen").style.display = "flex";
     }
 
-    // Delete Account Permanently
     async function permanentlyDeleteAccount() {
       if (!currentUid) return;
       if (!confirm("⚠️ WARNING: Isse aapka account, saari personal chats, aur status database se hamesha ke liye delete ho jayenge. Continue?")) return;
@@ -1676,10 +2299,15 @@
       }
 
       try {
+        cleanupCallSession();
         cleanupActiveChannel();
         if (userChatsListRef) {
           userChatsListRef.off();
           userChatsListRef = null;
+        }
+        if (incomingCallListenerRef) {
+          incomingCallListenerRef.off();
+          incomingCallListenerRef = null;
         }
 
         const uidToDelete = currentUid;
@@ -1694,6 +2322,7 @@
         }
 
         await db.ref(`/userChats/${uidToDelete}`).remove().catch(() => {});
+        await db.ref(`/incomingCalls/${uidToDelete}`).remove().catch(() => {});
         await db.ref(`/status/${uidToDelete}`).remove().catch(() => {});
 
         localStorage.removeItem("chat_username");
@@ -1723,7 +2352,6 @@
       }
     }
 
-    // Delete Current Chat from Chat Header 3-Dots Menu
     async function deleteCurrentChat() {
       if (!currentUid) return;
 
@@ -2937,6 +3565,9 @@
       activePartnerUid = sanitizeFirebaseKey(partnerUid);
       activePartnerName = partnerName || "User";
 
+      document.getElementById("voice-call-btn").style.display = "flex";
+      document.getElementById("video-call-btn").style.display = "flex";
+
       const sortedPair = [currentUid, activePartnerUid].sort();
       const pairId = `${sortedPair[0]}_${sortedPair[1]}`;
       cryptoKey = await deriveChannelCryptoKey(`personal-${pairId}`, `ipchat-p2p-${pairId}`);
@@ -2990,6 +3621,9 @@
       activeGroupKey = secretKey;
       cryptoKey = await deriveChannelCryptoKey(`group-${room}`, secretKey);
       saveGroupToHistory(room, secretKey);
+
+      document.getElementById("voice-call-btn").style.display = "none";
+      document.getElementById("video-call-btn").style.display = "none";
 
       document.getElementById("chat-header-avatar").className = "avatar-circle group-av";
       document.getElementById("chat-header-avatar").textContent = "#";
@@ -3136,6 +3770,7 @@
 
       initUserPresence();
       subscribeToPersonalChatList();
+      subscribeToIncomingCalls();
       renderSavedGroupsList();
 
       document.getElementById("auth-screen").style.display = "none";
