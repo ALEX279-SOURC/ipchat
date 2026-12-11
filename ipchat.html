@@ -978,18 +978,51 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       background: linear-gradient(to top, rgba(5,8,15,0.92), transparent);
+    }
+    /* Voice Changer Pill Bar */
+    .voice-fx-bar {
+      display: inline-flex;
+      background: rgba(22, 27, 34, 0.9);
+      border: 1px solid #30363d;
+      border-radius: 24px;
+      padding: 4px;
+      gap: 4px;
+      backdrop-filter: blur(8px);
+    }
+    .voice-fx-pill {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #8b949e;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .voice-fx-pill.active {
+      background: #1f6feb;
+      color: #ffffff;
+    }
+    .voice-fx-pill.active-girl {
+      background: #db61a2;
+      color: #ffffff;
+    }
+    .voice-fx-pill.active-boy {
+      background: #238636;
+      color: #ffffff;
     }
     .call-btn-cluster {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 22px;
+      gap: 18px;
     }
     .call-round-btn {
-      width: 58px;
-      height: 58px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
       background: #161b22;
       border: 1px solid #30363d;
@@ -1005,15 +1038,15 @@
       color: #05080f;
     }
     .call-round-btn.accept-call {
-      width: 66px;
-      height: 66px;
+      width: 64px;
+      height: 64px;
       background: #238636;
       border-color: #2ea043;
       color: #ffffff;
     }
     .call-round-btn.end-call {
-      width: 66px;
-      height: 66px;
+      width: 64px;
+      height: 64px;
       background: #da3633;
       border-color: #f85149;
       color: #ffffff;
@@ -1441,7 +1474,8 @@
          ========================================= -->
     <div id="call-overlay">
       <div class="call-video-stage" id="call-video-stage">
-        <video id="remote-video" autoplay playsinline></video>
+        <!-- muted on remote-video prevents double audio / echo whistle with remote-audio -->
+        <video id="remote-video" autoplay playsinline muted></video>
         <video id="local-video" autoplay playsinline muted></video>
       </div>
       <audio id="remote-audio" autoplay playsinline></audio>
@@ -1453,6 +1487,13 @@
       </div>
 
       <div class="call-bottom-controls">
+        <!-- Live Voice Changer Selector -->
+        <div class="voice-fx-bar" id="voice-fx-bar">
+          <button type="button" class="voice-fx-pill active" id="fx-normal" onclick="setCallVoiceMode('normal')">Normal</button>
+          <button type="button" class="voice-fx-pill" id="fx-girl" onclick="setCallVoiceMode('girl')">Girl</button>
+          <button type="button" class="voice-fx-pill" id="fx-boy" onclick="setCallVoiceMode('boy')">Boy</button>
+        </div>
+
         <!-- Incoming Call Buttons (Accept / Decline) -->
         <div class="call-btn-cluster" id="incoming-call-controls" style="display:none;">
           <button type="button" class="call-round-btn end-call" onclick="rejectIncomingCall()" title="Decline">
@@ -1763,7 +1804,169 @@
     }
 
     // ==========================================
-    // 6B. WEBRTC VOICE & VIDEO CALLING + TURN + CHAT CALL LOGS
+    // 6B. REAL-TIME VOICE CHANGER & ANTI-WHISTLE AUDIO PIPELINE
+    // ==========================================
+    let voiceFxCtx = null;
+    let voiceFxSource = null;
+    let voiceFxProcessor = null;
+    let voiceFxDestination = null;
+    let voiceFxFilterNode = null;
+    let rawMicTrack = null;
+    let processedAudioTrack = null;
+    let currentVoiceMode = "normal"; // "normal" | "girl" | "boy"
+
+    function destroyVoiceFxPipeline() {
+      if (voiceFxProcessor) {
+        try { voiceFxProcessor.disconnect(); } catch (e) {}
+        voiceFxProcessor.onaudioprocess = null;
+        voiceFxProcessor = null;
+      }
+      if (voiceFxFilterNode) {
+        try { voiceFxFilterNode.disconnect(); } catch (e) {}
+        voiceFxFilterNode = null;
+      }
+      if (voiceFxSource) {
+        try { voiceFxSource.disconnect(); } catch (e) {}
+        voiceFxSource = null;
+      }
+      if (voiceFxDestination) {
+        voiceFxDestination = null;
+      }
+      if (voiceFxCtx) {
+        try { voiceFxCtx.close(); } catch (e) {}
+        voiceFxCtx = null;
+      }
+      processedAudioTrack = null;
+    }
+
+    // Granular real-time pitch shifter + bandpass anti-whistle filter
+    function buildProcessedAudioTrack(rawAudioTrack, mode) {
+      destroyVoiceFxPipeline();
+      if (!rawAudioTrack || mode === "normal") {
+        return rawAudioTrack;
+      }
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      voiceFxCtx = new AudioContextClass({ latencyHint: "interactive" });
+      if (voiceFxCtx.state === "suspended") voiceFxCtx.resume();
+
+      const inputStream = new MediaStream([rawAudioTrack]);
+      voiceFxSource = voiceFxCtx.createMediaStreamSource(inputStream);
+
+      // High-pass filter cuts low rumble; Low-pass filter cuts "kiiii" high-frequency whistle
+      const hpFilter = voiceFxCtx.createBiquadFilter();
+      hpFilter.type = "highpass";
+      hpFilter.frequency.value = 110;
+
+      const lpFilter = voiceFxCtx.createBiquadFilter();
+      lpFilter.type = "lowpass";
+      lpFilter.frequency.value = 6800;
+
+      // Formant / tone shaping filter
+      voiceFxFilterNode = voiceFxCtx.createBiquadFilter();
+      if (mode === "girl") {
+        voiceFxFilterNode.type = "highshelf";
+        voiceFxFilterNode.frequency.value = 1800;
+        voiceFxFilterNode.gain.value = 6;
+      } else {
+        voiceFxFilterNode.type = "lowshelf";
+        voiceFxFilterNode.frequency.value = 320;
+        voiceFxFilterNode.gain.value = 8;
+      }
+
+      const pitchRatio = (mode === "girl") ? 1.36 : 0.76;
+      const bufferSize = 2048;
+      const grainSize = 1024;
+      const ringSize = 8192;
+      const ringBuffer = new Float32Array(ringSize);
+      let writeIdx = 0;
+      let phase = 0;
+
+      voiceFxProcessor = voiceFxCtx.createScriptProcessor(bufferSize, 1, 1);
+      voiceFxProcessor.onaudioprocess = (event) => {
+        const input = event.inputBuffer.getChannelData(0);
+        const output = event.outputBuffer.getChannelData(0);
+        const step = (pitchRatio - 1.0) / grainSize;
+
+        for (let i = 0; i < input.length; i++) {
+          ringBuffer[writeIdx] = input[i];
+
+          // Dual overlapping Hann-windowed read heads for smooth pitch shift
+          const p1 = phase;
+          const p2 = (phase + 0.5) % 1.0;
+
+          const delay1 = p1 * grainSize;
+          const delay2 = p2 * grainSize;
+
+          const idx1A = (writeIdx - Math.floor(delay1) + ringSize) % ringSize;
+          const idx1B = (idx1A - 1 + ringSize) % ringSize;
+          const frac1 = delay1 - Math.floor(delay1);
+          const s1 = ringBuffer[idx1A] * (1 - frac1) + ringBuffer[idx1B] * frac1;
+
+          const idx2A = (writeIdx - Math.floor(delay2) + ringSize) % ringSize;
+          const idx2B = (idx2A - 1 + ringSize) % ringSize;
+          const frac2 = delay2 - Math.floor(delay2);
+          const s2 = ringBuffer[idx2A] * (1 - frac2) + ringBuffer[idx2B] * frac2;
+
+          const w1 = 0.5 * (1 - Math.cos(2 * Math.PI * p1));
+          const w2 = 0.5 * (1 - Math.cos(2 * Math.PI * p2));
+
+          output[i] = (s1 * w1 + s2 * w2) * 0.95;
+
+          phase = (phase - step + 1.0) % 1.0;
+          writeIdx = (writeIdx + 1) % ringSize;
+        }
+      };
+
+      voiceFxDestination = voiceFxCtx.createMediaStreamDestination();
+
+      voiceFxSource.connect(hpFilter);
+      hpFilter.connect(voiceFxProcessor);
+      voiceFxProcessor.connect(voiceFxFilterNode);
+      voiceFxFilterNode.connect(lpFilter);
+      lpFilter.connect(voiceFxDestination);
+
+      processedAudioTrack = voiceFxDestination.stream.getAudioTracks()[0] || rawAudioTrack;
+      processedAudioTrack.enabled = !isMicMuted;
+      return processedAudioTrack;
+    }
+
+    function updateVoiceFxButtonsUI(mode) {
+      const normBtn = document.getElementById("fx-normal");
+      const girlBtn = document.getElementById("fx-girl");
+      const boyBtn = document.getElementById("fx-boy");
+      if (!normBtn || !girlBtn || !boyBtn) return;
+
+      normBtn.className = "voice-fx-pill" + (mode === "normal" ? " active" : "");
+      girlBtn.className = "voice-fx-pill" + (mode === "girl" ? " active-girl" : "");
+      boyBtn.className = "voice-fx-pill" + (mode === "boy" ? " active-boy" : "");
+    }
+
+    async function setCallVoiceMode(mode) {
+      currentVoiceMode = mode;
+      updateVoiceFxButtonsUI(mode);
+
+      if (!rawMicTrack) return;
+      const targetTrack = (mode === "normal")
+        ? rawMicTrack
+        : buildProcessedAudioTrack(rawMicTrack, mode);
+
+      if (targetTrack) {
+        targetTrack.enabled = !isMicMuted;
+      }
+
+      if (peerConnection && targetTrack) {
+        const audioSender = peerConnection.getSenders().find(s => s.track && s.track.kind === "audio");
+        if (audioSender) {
+          try {
+            await audioSender.replaceTrack(targetTrack);
+          } catch (e) {}
+        }
+      }
+    }
+
+    // ==========================================
+    // 6C. WEBRTC VOICE & VIDEO CALLING + TURN + CHAT CALL LOGS
     // ==========================================
     const rtcConfig = {
       iceServers: [
@@ -1954,6 +2157,7 @@
 
       document.getElementById("incoming-call-controls").style.display = (mode === "incoming") ? "flex" : "none";
       document.getElementById("active-call-controls").style.display = (mode === "active") ? "flex" : "none";
+      document.getElementById("voice-fx-bar").style.display = (mode === "active") ? "inline-flex" : "none";
 
       document.getElementById("btn-toggle-cam").style.display = isVideo ? "flex" : "none";
       document.getElementById("btn-switch-cam").style.display = isVideo ? "flex" : "none";
@@ -1967,8 +2171,14 @@
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error("Camera/Microphone browser mein supported nahi hai.");
       }
+      // Full hardware AEC, Noise Suppression & Auto Gain Control to prevent "kiiii..." feedback whistle
       const constraints = {
-        audio: { echoCancellation: true, noiseSuppression: true },
+        audio: {
+          echoCancellation: { ideal: true },
+          noiseSuppression: { ideal: true },
+          autoGainControl: { ideal: true },
+          channelCount: 1
+        },
         video: withVideo ? { facingMode: currentFacingMode, width: { ideal: 640 }, height: { ideal: 480 } } : false
       };
       try {
@@ -1984,6 +2194,9 @@
           localCallStream = new MediaStream();
         }
       }
+
+      rawMicTrack = localCallStream.getAudioTracks()[0] || null;
+
       const localVid = document.getElementById("local-video");
       if (withVideo && localCallStream.getVideoTracks().length > 0) {
         localVid.srcObject = localCallStream;
@@ -2007,11 +2220,13 @@
       pendingIceCandidates = [];
       const pc = new RTCPeerConnection(rtcConfig);
 
-      const audioTracks = localCallStream ? localCallStream.getAudioTracks() : [];
       const videoTracks = localCallStream ? localCallStream.getVideoTracks() : [];
 
-      if (audioTracks.length > 0) {
-        audioTracks.forEach(track => pc.addTrack(track, localCallStream));
+      if (rawMicTrack) {
+        const outgoingAudioTrack = (currentVoiceMode === "normal")
+          ? rawMicTrack
+          : buildProcessedAudioTrack(rawMicTrack, currentVoiceMode);
+        pc.addTrack(outgoingAudioTrack, localCallStream);
       } else {
         pc.addTransceiver("audio", { direction: "recvonly" });
       }
@@ -2024,24 +2239,29 @@
         }
       }
 
-      const remoteStream = new MediaStream();
+      const remoteVidStream = new MediaStream();
+      const remoteAudStream = new MediaStream();
       const remoteVidEl = document.getElementById("remote-video");
       const remoteAudEl = document.getElementById("remote-audio");
-      remoteVidEl.srcObject = remoteStream;
-      remoteAudEl.srcObject = remoteStream;
+
+      // Separate video (muted) and audio streams to eliminate double-playback feedback
+      remoteVidEl.muted = true;
+      remoteVidEl.srcObject = remoteVidStream;
+      remoteAudEl.srcObject = remoteAudStream;
 
       pc.ontrack = (event) => {
-        if (event.streams && event.streams[0]) {
-          event.streams[0].getTracks().forEach(track => {
-            if (!remoteStream.getTracks().some(t => t.id === track.id)) {
-              remoteStream.addTrack(track);
-            }
-          });
-        } else if (event.track) {
-          remoteStream.addTrack(event.track);
+        const track = event.track;
+        if (track.kind === "video") {
+          if (!remoteVidStream.getTracks().some(t => t.id === track.id)) {
+            remoteVidStream.addTrack(track);
+          }
+          if (withVideo) remoteVidEl.play().catch(() => {});
+        } else if (track.kind === "audio") {
+          if (!remoteAudStream.getTracks().some(t => t.id === track.id)) {
+            remoteAudStream.addTrack(track);
+          }
+          remoteAudEl.play().catch(() => {});
         }
-        remoteAudEl.play().catch(() => {});
-        if (withVideo) remoteVidEl.play().catch(() => {});
       };
 
       pc.onicecandidate = (event) => {
@@ -2093,6 +2313,7 @@
       isMicMuted = false;
       isCamMuted = false;
       currentFacingMode = "user";
+      updateVoiceFxButtonsUI(currentVoiceMode);
       document.getElementById("btn-toggle-mic").classList.remove("active-toggle");
       document.getElementById("btn-toggle-cam").classList.remove("active-toggle");
 
@@ -2197,6 +2418,7 @@
       isMicMuted = false;
       isCamMuted = false;
       currentFacingMode = "user";
+      updateVoiceFxButtonsUI(currentVoiceMode);
       document.getElementById("btn-toggle-mic").classList.remove("active-toggle");
       document.getElementById("btn-toggle-cam").classList.remove("active-toggle");
 
@@ -2302,7 +2524,9 @@
     function cleanupCallSession() {
       stopCallRingtone();
       stopCallDurationTimer();
+      destroyVoiceFxPipeline();
       pendingIceCandidates = [];
+      rawMicTrack = null;
 
       if (activeCallRef) {
         activeCallRef.off();
@@ -2328,9 +2552,12 @@
     }
 
     function toggleCallMic() {
-      if (!localCallStream) return;
       isMicMuted = !isMicMuted;
-      localCallStream.getAudioTracks().forEach(t => { t.enabled = !isMicMuted; });
+      if (rawMicTrack) rawMicTrack.enabled = !isMicMuted;
+      if (processedAudioTrack) processedAudioTrack.enabled = !isMicMuted;
+      if (localCallStream) {
+        localCallStream.getAudioTracks().forEach(t => { t.enabled = !isMicMuted; });
+      }
       document.getElementById("btn-toggle-mic").classList.toggle("active-toggle", isMicMuted);
     }
 
