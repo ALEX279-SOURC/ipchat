@@ -15,6 +15,8 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <!-- Tone.js for Natural Real-Time Voice Changing -->
+  <script src="https://unpkg.com/tone@14.7.77/build/Tone.js"></script>
   <!-- QR Code Generator & Scanner Libraries -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -1487,7 +1489,7 @@
       </div>
 
       <div class="call-bottom-controls">
-        <!-- Live Voice Changer Selector -->
+        <!-- Live Voice Changer Selector (Tone.js) -->
         <div class="voice-fx-bar" id="voice-fx-bar">
           <button type="button" class="voice-fx-pill active" id="fx-normal" onclick="setCallVoiceMode('normal')">Normal</button>
           <button type="button" class="voice-fx-pill" id="fx-girl" onclick="setCallVoiceMode('girl')">Girl</button>
@@ -1804,131 +1806,116 @@
     }
 
     // ==========================================
-    // 6B. REAL-TIME VOICE CHANGER & ANTI-WHISTLE AUDIO PIPELINE
+    // 6B. TONE.JS NATURAL VOICE PROCESSOR (GIRL / BOY / NORMAL)
     // ==========================================
-    let voiceFxCtx = null;
-    let voiceFxSource = null;
-    let voiceFxProcessor = null;
-    let voiceFxDestination = null;
-    let voiceFxFilterNode = null;
+    let toneVoiceEngine = null;
     let rawMicTrack = null;
     let processedAudioTrack = null;
     let currentVoiceMode = "normal"; // "normal" | "girl" | "boy"
 
-    function destroyVoiceFxPipeline() {
-      if (voiceFxProcessor) {
-        try { voiceFxProcessor.disconnect(); } catch (e) {}
-        voiceFxProcessor.onaudioprocess = null;
-        voiceFxProcessor = null;
-      }
-      if (voiceFxFilterNode) {
-        try { voiceFxFilterNode.disconnect(); } catch (e) {}
-        voiceFxFilterNode = null;
-      }
-      if (voiceFxSource) {
-        try { voiceFxSource.disconnect(); } catch (e) {}
-        voiceFxSource = null;
-      }
-      if (voiceFxDestination) {
-        voiceFxDestination = null;
-      }
-      if (voiceFxCtx) {
-        try { voiceFxCtx.close(); } catch (e) {}
-        voiceFxCtx = null;
-      }
-      processedAudioTrack = null;
-    }
+    async function setupNaturalGirlVoice(rawMicStream) {
+      if (typeof Tone === "undefined") return null;
+      await Tone.start();
+      const rawContext = Tone.getContext().rawContext;
+      if (rawContext.state === "suspended") await rawContext.resume();
 
-    // Granular real-time pitch shifter + bandpass anti-whistle filter
-    function buildProcessedAudioTrack(rawAudioTrack, mode) {
-      destroyVoiceFxPipeline();
-      if (!rawAudioTrack || mode === "normal") {
-        return rawAudioTrack;
-      }
+      // 1. Raw WebRTC Mic stream ko Tone.js se jodein
+      const micSource = rawContext.createMediaStreamSource(rawMicStream);
+      const toneInput = new Tone.Gain(1);
+      Tone.connect(micSource, toneInput);
 
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      voiceFxCtx = new AudioContextClass({ latencyHint: "interactive" });
-      if (voiceFxCtx.state === "suspended") voiceFxCtx.resume();
+      // 2. High-Pass Filter: Ladko ka heavy chest bass (175Hz ke niche) hatayein
+      const highPass = new Tone.Filter({
+        type: "highpass",
+        frequency: 175,
+        rolloff: -24
+      });
 
-      const inputStream = new MediaStream([rawAudioTrack]);
-      voiceFxSource = voiceFxCtx.createMediaStreamSource(inputStream);
+      // 3. Pitch Shifter: +4.0 (zyada high karne par cartoon jaisi lagti hai)
+      // windowSize 0.08 rakhne se robotic metallic glitch kam hota hai
+      const pitchShift = new Tone.PitchShift({
+        pitch: 4.0,
+        windowSize: 0.08,
+        delayTime: 0,
+        feedback: 0
+      });
 
-      // High-pass filter cuts low rumble; Low-pass filter cuts "kiiii" high-frequency whistle
-      const hpFilter = voiceFxCtx.createBiquadFilter();
-      hpFilter.type = "highpass";
-      hpFilter.frequency.value = 110;
+      // 4. Formant & Brightness EQ: Gale ki patli resonance aur softness ke liye
+      const formantEQ = new Tone.EQ3({
+        low: -4,      // Extra bass kam
+        mid: 3.5,     // Vocal clarity aur feminine tone boost
+        high: 4.5,    // Softness aur airiness
+        lowFrequency: 300,
+        highFrequency: 2800
+      });
 
-      const lpFilter = voiceFxCtx.createBiquadFilter();
-      lpFilter.type = "lowpass";
-      lpFilter.frequency.value = 6800;
+      // 5. Compressor: Awaaz ko phatne se bachane aur smooth rakhne ke liye
+      const compressor = new Tone.Compressor({
+        threshold: -20,
+        ratio: 3,
+        attack: 0.01,
+        release: 0.15
+      });
 
-      // Formant / tone shaping filter
-      voiceFxFilterNode = voiceFxCtx.createBiquadFilter();
-      if (mode === "girl") {
-        voiceFxFilterNode.type = "highshelf";
-        voiceFxFilterNode.frequency.value = 1800;
-        voiceFxFilterNode.gain.value = 6;
-      } else {
-        voiceFxFilterNode.type = "lowshelf";
-        voiceFxFilterNode.frequency.value = 320;
-        voiceFxFilterNode.gain.value = 8;
-      }
+      // 6. Low-Pass Anti-Whistle Guard: 6800Hz ke upar high-frequency whistle ("kiiii") cut karein
+      const antiWhistleLP = new Tone.Filter({
+        type: "lowpass",
+        frequency: 6800,
+        rolloff: -12
+      });
 
-      const pitchRatio = (mode === "girl") ? 1.36 : 0.76;
-      const bufferSize = 2048;
-      const grainSize = 1024;
-      const ringSize = 8192;
-      const ringBuffer = new Float32Array(ringSize);
-      let writeIdx = 0;
-      let phase = 0;
+      // 7. WebRTC Output Stream tayyar karein
+      const streamDest = rawContext.createMediaStreamDestination();
 
-      voiceFxProcessor = voiceFxCtx.createScriptProcessor(bufferSize, 1, 1);
-      voiceFxProcessor.onaudioprocess = (event) => {
-        const input = event.inputBuffer.getChannelData(0);
-        const output = event.outputBuffer.getChannelData(0);
-        const step = (pitchRatio - 1.0) / grainSize;
+      // Poori chain ko ek saath connect karein:
+      // Mic -> HighPass -> PitchShift -> FormantEQ -> Compressor -> AntiWhistleLP -> WebRTC Output
+      toneInput.chain(highPass, pitchShift, formantEQ, compressor, antiWhistleLP);
+      antiWhistleLP.connect(streamDest);
 
-        for (let i = 0; i < input.length; i++) {
-          ringBuffer[writeIdx] = input[i];
+      const outTrack = streamDest.stream.getAudioTracks()[0];
 
-          // Dual overlapping Hann-windowed read heads for smooth pitch shift
-          const p1 = phase;
-          const p2 = (phase + 0.5) % 1.0;
-
-          const delay1 = p1 * grainSize;
-          const delay2 = p2 * grainSize;
-
-          const idx1A = (writeIdx - Math.floor(delay1) + ringSize) % ringSize;
-          const idx1B = (idx1A - 1 + ringSize) % ringSize;
-          const frac1 = delay1 - Math.floor(delay1);
-          const s1 = ringBuffer[idx1A] * (1 - frac1) + ringBuffer[idx1B] * frac1;
-
-          const idx2A = (writeIdx - Math.floor(delay2) + ringSize) % ringSize;
-          const idx2B = (idx2A - 1 + ringSize) % ringSize;
-          const frac2 = delay2 - Math.floor(delay2);
-          const s2 = ringBuffer[idx2A] * (1 - frac2) + ringBuffer[idx2B] * frac2;
-
-          const w1 = 0.5 * (1 - Math.cos(2 * Math.PI * p1));
-          const w2 = 0.5 * (1 - Math.cos(2 * Math.PI * p2));
-
-          output[i] = (s1 * w1 + s2 * w2) * 0.95;
-
-          phase = (phase - step + 1.0) % 1.0;
-          writeIdx = (writeIdx + 1) % ringSize;
+      return {
+        stream: streamDest.stream,
+        track: outTrack,
+        setMode: (mode) => {
+          if (mode === "girl") {
+            highPass.frequency.value = 175;
+            pitchShift.pitch = 4.0;
+            formantEQ.low.value = -4;
+            formantEQ.mid.value = 3.5;
+            formantEQ.high.value = 4.5;
+          } else if (mode === "boy") {
+            highPass.frequency.value = 80;
+            pitchShift.pitch = -3.5;
+            formantEQ.low.value = 5;
+            formantEQ.mid.value = -1;
+            formantEQ.high.value = -2;
+          } else {
+            highPass.frequency.value = 60;
+            pitchShift.pitch = 0;
+            formantEQ.low.value = 0;
+            formantEQ.mid.value = 0;
+            formantEQ.high.value = 0;
+          }
+        },
+        dispose: () => {
+          try { micSource.disconnect(); } catch (e) {}
+          try { toneInput.dispose(); } catch (e) {}
+          try { highPass.dispose(); } catch (e) {}
+          try { pitchShift.dispose(); } catch (e) {}
+          try { formantEQ.dispose(); } catch (e) {}
+          try { compressor.dispose(); } catch (e) {}
+          try { antiWhistleLP.dispose(); } catch (e) {}
         }
       };
+    }
 
-      voiceFxDestination = voiceFxCtx.createMediaStreamDestination();
-
-      voiceFxSource.connect(hpFilter);
-      hpFilter.connect(voiceFxProcessor);
-      voiceFxProcessor.connect(voiceFxFilterNode);
-      voiceFxFilterNode.connect(lpFilter);
-      lpFilter.connect(voiceFxDestination);
-
-      processedAudioTrack = voiceFxDestination.stream.getAudioTracks()[0] || rawAudioTrack;
-      processedAudioTrack.enabled = !isMicMuted;
-      return processedAudioTrack;
+    function destroyVoiceFxPipeline() {
+      if (toneVoiceEngine) {
+        toneVoiceEngine.dispose();
+        toneVoiceEngine = null;
+      }
+      processedAudioTrack = null;
     }
 
     function updateVoiceFxButtonsUI(mode) {
@@ -1947,9 +1934,19 @@
       updateVoiceFxButtonsUI(mode);
 
       if (!rawMicTrack) return;
-      const targetTrack = (mode === "normal")
-        ? rawMicTrack
-        : buildProcessedAudioTrack(rawMicTrack, mode);
+
+      let targetTrack = rawMicTrack;
+
+      if (mode !== "normal") {
+        if (!toneVoiceEngine) {
+          toneVoiceEngine = await setupNaturalGirlVoice(new MediaStream([rawMicTrack]));
+        }
+        if (toneVoiceEngine) {
+          toneVoiceEngine.setMode(mode);
+          processedAudioTrack = toneVoiceEngine.track;
+          targetTrack = processedAudioTrack || rawMicTrack;
+        }
+      }
 
       if (targetTrack) {
         targetTrack.enabled = !isMicMuted;
@@ -2216,16 +2213,22 @@
       }
     }
 
-    function createPeerConnection(callRef, localCandidateSide, remoteCandidateSide, withVideo) {
+    async function createPeerConnection(callRef, localCandidateSide, remoteCandidateSide, withVideo) {
       pendingIceCandidates = [];
       const pc = new RTCPeerConnection(rtcConfig);
 
       const videoTracks = localCallStream ? localCallStream.getVideoTracks() : [];
 
       if (rawMicTrack) {
-        const outgoingAudioTrack = (currentVoiceMode === "normal")
-          ? rawMicTrack
-          : buildProcessedAudioTrack(rawMicTrack, currentVoiceMode);
+        let outgoingAudioTrack = rawMicTrack;
+        if (currentVoiceMode !== "normal") {
+          toneVoiceEngine = await setupNaturalGirlVoice(new MediaStream([rawMicTrack]));
+          if (toneVoiceEngine) {
+            toneVoiceEngine.setMode(currentVoiceMode);
+            processedAudioTrack = toneVoiceEngine.track;
+            outgoingAudioTrack = processedAudioTrack || rawMicTrack;
+          }
+        }
         pc.addTrack(outgoingAudioTrack, localCallStream);
       } else {
         pc.addTransceiver("audio", { direction: "recvonly" });
@@ -2344,7 +2347,7 @@
         callRef.onDisconnect().remove();
         db.ref(`/incomingCalls/${activePartnerUid}`).onDisconnect().remove();
 
-        peerConnection = createPeerConnection(callRef, "callerCandidates", "calleeCandidates", withVideo);
+        peerConnection = await createPeerConnection(callRef, "callerCandidates", "calleeCandidates", withVideo);
 
         const offer = await peerConnection.createOffer({
           offerToReceiveAudio: true,
@@ -2453,7 +2456,7 @@
           return;
         }
 
-        peerConnection = createPeerConnection(callRef, "calleeCandidates", "callerCandidates", isVideoCallMode);
+        peerConnection = await createPeerConnection(callRef, "calleeCandidates", "callerCandidates", isVideoCallMode);
 
         await peerConnection.setRemoteDescription(new RTCSessionDescription(callDoc.offer));
         await flushPendingIceCandidates(peerConnection);
